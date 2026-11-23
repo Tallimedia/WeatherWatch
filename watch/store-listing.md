@@ -264,6 +264,9 @@ under 4000 characters (these are about 3000 EN / 3098 FI).
 ### Paste into Store — English
 
 ```
+v1.2.43
+Fixed a crash on launch on the vívoactive 5.
+
 v1.2.4
 Richer graphics on AMOLED watches — a gradient temperature gauge, full-colour weather icons and a redesigned Land, Sea, Waves, Forecast and About page; MIP watches keep the existing look unchanged. Added current snow depth to the Land page, from the same FMI weather-station network as the rest of the page's readings, shown whenever a station is actually reporting snow on the ground.
 
@@ -289,6 +292,9 @@ First public release. Land forecast and current conditions from the nearest repo
 ### Paste into Store — Finnish
 
 ```
+v1.2.43
+Korjattu sovelluksen kaatuminen käynnistettäessä vívoactive 5 -kellossa.
+
 v1.2.4
 Entistä näyttävämmät grafiikat AMOLED-kelloille — liukuväriasteikko lämpötilalle, täysvärikuvakkeet ja uudistettu Maa-, Meri-, Aallot-, Ennuste- ja Tietoja-sivu; MIP-kellot säilyttävät nykyisen ulkoasun ennallaan. Maa-sivulle lisätty ajantasainen lumensyvyys samalta Ilmatieteen laitoksen sääasemaverkolta kuin sivun muutkin lukemat, näkyvissä aina kun asema ilmoittaa lunta olevan maassa.
 
@@ -314,6 +320,12 @@ Ensimmäinen julkinen versio. Ennuste ja nykyhetken sää lähimmältä havainto
 ---
 
 ## Per-version notes (reference — the blocks above are what gets pasted)
+
+## What's new — v1.2.43
+
+Short on purpose (Nico, 2026-11-23): an emergency fix, one line. The crash was
+found in Garmin's ERA reports; vívoactive 5 and Instinct 3 AMOLED 45 mm now use
+the MIP pages. Only the vívoactive 5 is named, since it's the one that crashed.
 
 ## What's new — v1.2.4
 
