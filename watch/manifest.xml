@@ -47,7 +47,11 @@
     rest) — routed to the MIP tier instead in monkey.jungle, verified
     crash-free. instinct3amoled45mm and vivoactive5, the other two devices
     missing enhancedGraphicSupport, individually confirmed NOT to crash,
-    stay on AMOLED.
+    stay on AMOLED; 1.2.43, 2026-11-23 — that call was wrong: ERA (real
+    devices) showed vivoactive5 crashing on every launch in 1.2.42 (Symbol
+    Not Found at AmoledLand.mc:127, the first scaled icon; the simulator
+    had passed it). vivoactive5 and instinct3amoled45mm moved to the MIP
+    tier, nothing else changed.
 
     The beta entry used a7c41e2b9d364f158e0b73a2c65d9f04 (0.1.0–0.1.8). Garmin
     will not promote a beta to a public listing: "If you want to publish your
@@ -76,7 +80,7 @@
         type="widget"
         name="@Strings.AppName"
         entry="FIWeatherWatchApp"
-        version="1.2.42"
+        version="1.2.43"
         launcherIcon="@Drawables.LauncherIcon"
         minApiLevel="3.4.0">
 

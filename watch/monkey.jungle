@@ -50,10 +50,15 @@ marqgolfer.excludeAnnotations = amoledTheme
 # first icon draw, every launch). Routed to the MIP tier instead, same as
 # any other device without the capability — proven crash-free everywhere.
 # instinct3amoled45mm and vivoactive5, the other two devices missing
-# enhancedGraphicSupport, were individually confirmed NOT to crash, so
-# they stay on the AMOLED tier.
+# enhancedGraphicSupport, were kept on AMOLED in 1.2.42 because they didn't
+# crash in the simulator. Wrong: ERA (real devices) shows vivoactive5 crashing
+# on every launch in 1.2.42 — Symbol Not Found at AmoledLand.mc:127, the first
+# scaled icon (2026-11-16…20). Moved to MIP in 1.2.43, with
+# instinct3amoled45mm (same missing capability, no reports yet).
 descentg2.excludeAnnotations = amoledTheme
 fr165.excludeAnnotations = amoledTheme
 fr165m.excludeAnnotations = amoledTheme
 fr70.excludeAnnotations = amoledTheme
 instinct3amoled50mm.excludeAnnotations = amoledTheme
+vivoactive5.excludeAnnotations = amoledTheme
+instinct3amoled45mm.excludeAnnotations = amoledTheme

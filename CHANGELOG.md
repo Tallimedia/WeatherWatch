@@ -9,6 +9,17 @@ Design reasoning lives in `RESEARCH.md` (owned by the `claude-docs` repo).
 
 ## Watch app
 
+### v1.2.43 — 2026-11-23 (public)
+Emergency fix, nothing else changed.
+- **vívoactive 5 crashed on every launch in v1.2.42.** Found in Garmin's ERA
+  crash reports (Symbol Not Found at `AmoledLand.mc` line 127, the first scaled
+  icon on Land; 3 reports 2026-11-16…20), not in the simulator, which had
+  passed the same build. v1.2.42 kept vívoactive 5 and Instinct 3 AMOLED 45 mm
+  on the AMOLED tier because neither crashed in the simulator; both lack
+  `drawScaledBitmap`. Both now use the MIP pages, like the five devices moved
+  in v1.2.42. Instinct 3 AMOLED 45 mm had no reports — moved because it has the
+  same missing capability.
+
 ### v1.2.42 — 2026-11-06 (public)
 Emergency fix, same day, hours after v1.2.41 went live.
 - **Crash fix: 5 devices classified AMOLED actually lack `drawScaledBitmap`.**
