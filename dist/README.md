@@ -11,12 +11,12 @@ guess which file is the one to upload today.
 
 | File | What |
 |---|---|
-| `FIWeatherWatch-v1.2.3.iq` | the store upload |
-| `FIWeatherWatch-v1.2.3.prg` | sideload — copy to `GARMIN/APPS/` |
-| `FIWeatherWatch-v1.2.3-settings.json` | its settings — copy to `GARMIN/APPS/SETTINGS/` |
-| `hero-1440x720.png` | store banner |
-| `cover-500x500.png` | store tile |
-| `screenshots/` | the store gallery, framed in the device |
+| `FIWeatherWatch-v1.3.0.iq` | the store upload |
+| `FIWeatherWatch-v<version>.prg` | sideload, when built — copy to `GARMIN/APPS/` |
+| `FIWeatherWatch-v<version>-settings.json` | its settings — copy to `GARMIN/APPS/SETTINGS/` |
+| `hero-1440x720.png` / `-fi` | store banner, English / Finnish |
+| `cover-500x500.png` / `-fi` | store tile, English / Finnish |
+| `screenshots/` | the store gallery, framed in the device — 5 images max, one Finnish set since v1.3.0 (`1-land` … `5-waves`) |
 | `archive/` | every superseded release — nothing current lives here |
 
 **Binaries (`.iq`/`.prg`/`-settings.json`) are gitignored as of 2026-10-27** —

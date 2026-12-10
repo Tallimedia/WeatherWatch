@@ -1,10 +1,16 @@
-# Connect IQ Store listing copy — v1.2.3
+# Connect IQ Store listing copy — v1.3.0
 
 Paste-ready text for <https://apps-developer.garmin.com>. Keep in sync with
 `../CHANGELOG.md`.
 
-The beta (v0.1.x, v1.1.x and v1.2.x pre-release) is unlisted and needs no copy. This
-is the copy for the public listing, updated for the v1.2.3 release (removed the
+**Current: v1.3.0, "the winter release" (2026-12-10).** Description (EN/FI) gained a
+Road section, the Land/Forecast/Warnings sections were rewritten for feels-like,
+precipitation type, nowcast, area warnings and snow in cm, and the attribution line
+credits Fintraffic (road weather data, CC BY 4.0). The gallery is one Finnish set of
+five (see Screenshots). Older history follows.
+
+The beta (v0.1.x, v1.1.x, v1.2.x and v1.3.0x pre-release) is unlisted and needs no copy. This
+was the copy for the public listing as updated for the v1.2.3 release (removed the
 plain Enduro, which crashed on launch; added Venu X1, Instinct 3 AMOLED 45/50mm,
 Instinct Crossover AMOLED, Marq 3, D2 Mach 2, D2 Mach 2 Pro and D2 Air X10; added two
 Sea stations, Kaskinen Sälgrund and Kotka Haapasaari, 2026-10-24) on top of v1.2.2

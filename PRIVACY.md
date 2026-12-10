@@ -1,6 +1,6 @@
 # FIWeatherWatch — Privacy Policy
 
-_Effective 2026-09-21. Contact: iot@tallimedia.com_
+_Effective 2026-09-21, updated 2026-12-10 (road weather data). Contact: iot@tallimedia.com_
 
 This policy explains what the app stores and why. It is run by a private
 individual, not a company.
@@ -50,6 +50,9 @@ No analytics, no advertising, no tracking of any kind.
 - **The Finnish Meteorological Institute** provides the weather data, through
   their public open data service. The backend fetches it; your watch never
   contacts FMI directly.
+- **Fintraffic** provides the road weather data (the Road page), through its
+  public Digitraffic service. Again the backend fetches it, keyed on the place
+  you set; your watch never contacts Fintraffic directly.
 - **Garmin's Connect IQ platform** relays requests between your watch and the
   backend, and is subject to Garmin's own terms and privacy policy.
 
