@@ -114,9 +114,16 @@ class FIWeatherGlanceView extends WatchUi.GlanceView {
     //! (`fh * 0.62`) rather than inventing a new size — that proportion is
     //! already proven at this scale on the Land/Sea/Waves pages themselves.
     hidden function warnColour(which as Number) as Number? {
-        if (which == 0) {
-            var lvl = Api.road != null ? Api.v(Api.road, "level") : null;
-            if (lvl != null && (lvl.equals("high") || lvl.equals("moderate"))) { return Theme.COLD; }
+        if (which == 0 || which == 1) {
+            // v1.3 (roadmap C22): any land warning, not just road ice. Road
+            // ice keeps its blue; everything else uses the severity colour.
+            var all = Warnings.list();
+            if (all.size() > 0) {
+                var top = all[0];
+                var code = top[0];
+                if (code.equals("blackIce") || code.equals("icyRoad")) { return Theme.COLD; }
+                return Warnings.colour(top[1]);
+            }
         } else if (which == 2 || which == 3) {
             var w = Api.marine != null ? Api.v(Api.marine, "windWarn") : null;
             if (w != null && (w.equals("Severe") || w.equals("Extreme"))) { return Theme.HOT; }
@@ -169,17 +176,57 @@ class FIWeatherGlanceView extends WatchUi.GlanceView {
             }
             var room = colW - (textX - x) - 6;
 
+            // v1.3 (roadmap C22): while a land warning is active, a land slot's
+            // caption names it instead — the top one, plus how many more
+            // ("+1 Jalankulkusää"). The glance can't animate, so no rotation.
+            var caption = f[0] as String;
+            if (wc != null && (slots[i] == 0 || slots[i] == 1)) {
+                var all = Warnings.list();
+                // Normal case like the other captions (uppercase clipped
+                // "TRAFFIC WEATHER" to "TRAFFIC"), and the count in front so
+                // clipping never eats it (first simulator look, 2026-11-23).
+                // Glance-specific short name, falling back to a one-word form
+                // when the column is too narrow (Nico's names, 2026-11-23).
+                var prefix = all.size() > 1 ? "+" + (all.size() - 1) + " " : "";
+                var names = Labels.warnGlance(all[0][0]);
+                if (names == null) {
+                    caption = prefix + Labels.warn(all[0][0]);
+                } else {
+                    caption = prefix + names[0];
+                    if (dc.getTextWidthInPixels(caption, Graphics.FONT_XTINY) > room) {
+                        caption = prefix + names[1];
+                    }
+                }
+            }
+
             // White, not a grey: the carousel dims the whole glance strip on
             // AMOLED, so anything recessive stops being legible there even
             // when it reads fine in the simulator. The caption stays
             // subordinate to the value by font size instead of by colour.
             dc.setColor(Theme.INK, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(textX, top, Graphics.FONT_XTINY, clip(dc, f[0] as String,
+            dc.drawText(textX, top, Graphics.FONT_XTINY, clipWords(dc, caption,
                         Graphics.FONT_XTINY, room), Graphics.TEXT_JUSTIFY_LEFT);
             dc.setColor(f[2] as Number, Graphics.COLOR_TRANSPARENT);
             dc.drawText(x, top + labelH - 2, valueFont, clip(dc, f[1] as String,
                         valueFont, colW - 6), Graphics.TEXT_JUSTIFY_LEFT);
         }
+    }
+
+    //! Like clip(), but drops whole words first, so a warning name reads
+    //! "Traffic", not "Traffic we" (simulator, 2026-11-23). A single word
+    //! that still doesn't fit falls back to clip().
+    hidden function clipWords(dc as Graphics.Dc, text as String,
+                              font as Graphics.FontDefinition, room as Number) as String {
+        var t = text;
+        while (dc.getTextWidthInPixels(t, font) > room) {
+            var cut = null;
+            for (var i = t.length() - 1; i > 0; i -= 1) {
+                if (t.substring(i, i + 1).equals(" ")) { cut = i; break; }
+            }
+            if (cut == null) { return clip(dc, t, font, room); }
+            t = t.substring(0, cut);
+        }
+        return t;
     }
 
     //! A glance column is narrow; a value that overruns it spills into the next

@@ -85,7 +85,7 @@ module AmoledWaves {
         dc.setColor(Theme.FAINT, Graphics.COLOR_TRANSPARENT);
         dc.drawText(SX(cx, s, 218) + dc.getTextWidthInPixels(hsText, Graphics.FONT_NUMBER_MILD) / 2 + SZ(s, 8),
             readingTop + readingH / 2,
-            Graphics.FONT_XTINY, "M",
+            Graphics.FONT_XTINY, "m",
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         var y = readingTop + readingH + SZ(s, 2);
 

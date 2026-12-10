@@ -44,6 +44,25 @@
     <bitmap id="IconSkyRainBitmap" filename="icon_sky_rain.png"/>
     <bitmap id="IconSkyFogBitmap" filename="icon_sky_fog.png"/>
 
+    <!-- Land hero icon follows the current forecast symbol, day/night
+         (v1.3.02, 2026-12-10 — it was a fixed sun+cloud, which showed a sun
+         at night in heavy snow). Nico's master sky set (Weather Icons
+         Master, picked 2026-10-30), cropped to alpha bounds, longest side
+         64 px. -->
+    <bitmap id="IconSkySunBitmap" filename="icon_sky_sun.png"/>
+    <bitmap id="IconSkyClearNightBitmap" filename="icon_sky_clear_night.png"/>
+    <bitmap id="IconSkyPartlyNightBitmap" filename="icon_sky_partly_night.png"/>
+    <bitmap id="IconSkyMostlyCloudyBitmap" filename="icon_sky_mostlycloudy.png"/>
+    <bitmap id="IconSkyMostlyCloudyNightBitmap" filename="icon_sky_mostlycloudy_night.png"/>
+    <bitmap id="IconSkyOvercastBitmap" filename="icon_sky_overcast.png"/>
+    <bitmap id="IconSkyOvercastNightBitmap" filename="icon_sky_overcast_night.png"/>
+    <bitmap id="IconSkySleetBitmap" filename="icon_sky_sleet.png"/>
+    <bitmap id="IconSkySleetNightBitmap" filename="icon_sky_sleet_night.png"/>
+    <bitmap id="IconSkySnowBitmap" filename="icon_sky_snow.png"/>
+    <bitmap id="IconSkySnowNightBitmap" filename="icon_sky_snow_night.png"/>
+    <bitmap id="IconSkyThunderBitmap" filename="icon_sky_thunder.png"/>
+    <bitmap id="IconSkyThunderNightBitmap" filename="icon_sky_thunder_night.png"/>
+
     <!-- Single-colour, no background ornament — unlike the illustrations
          above, this one gets tinted (Theme colours) and rotated to a
          compass bearing at draw time, so it has to stay a plain stroke
@@ -54,4 +73,13 @@
          illustration like the weather icon set, used on its own green
          circular badge (see AmoledLand.mc's updateBadge()). -->
     <bitmap id="IconUpdateBitmap" filename="icon_update.png"/>
+
+    <!-- v1.3 winter release (roadmap C19), 64 px long side, processed from
+         the master set (claude-docs RECRAFT-LIBRARY.md, MAPPING.md). Drawn
+         only on AMOLED; MIP keeps Icons.mc's hand-drawn vectors. -->
+    <bitmap id="IconFreezingRainBitmap" filename="icon_freezing_rain.png"/>
+    <bitmap id="IconFeelsLikeBitmap" filename="icon_feels_like.png"/>
+    <bitmap id="IconNowcastBitmap" filename="icon_nowcast.png"/>
+    <bitmap id="IconRoadSurfaceBitmap" filename="icon_road_surface.png"/>
+    <bitmap id="IconIcyRoadBitmap" filename="icon_icy_road.png"/>
 </drawables>

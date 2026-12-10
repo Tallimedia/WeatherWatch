@@ -174,10 +174,10 @@ module Pages {
     function drawLand(dc as Graphics.Dc) as Void {
         var d = Api.land;
         var name = Api.v(d, "name");
-        var km = Api.v(d, "dist");
         var shortName = Fmt.dropPrefix(name, Config.landPlace());
-        var src = shortName == null ? null : shortName + " · " + Fmt.dist(km);
-        headerPlain(dc, res(Rez.Strings.PageLand), src);
+        // v1.3 (roadmap C22): the place moved to the footer, beside the age,
+        // and the distance was dropped — the header keeps only the title.
+        headerPlain(dc, res(Rez.Strings.PageLand), null);
 
         if (d == null) {
             if (!loading(dc, Api.landState)) { failureMessage(dc); }
@@ -197,10 +197,21 @@ module Pages {
         // at the bottom (updated() draws at a constant 0.855h, independent
         // of how tall the stack above it grew). Tightened the top offset
         // and gaps here to recover that row's worth of height.
-        stackStart(dc, 0.21);
+        // Starts higher than before (0.21): the header's place line is gone,
+        // which pays for the feels-like row below the temperature.
+        stackStart(dc, 0.155);
         iconRowUnit(dc, :temp, Graphics.FONT_NUMBER_MILD, Fmt.tempValue(t),
                     Fmt.tempIsBorrowed(d) ? "°C*" : "°C",
                     Theme.tempColour(t), -6);
+        // Feels-like right under the temperature (v1.3, roadmap C12/C22).
+        // The nowcast rides on this row too (2026-11-23), after a clock icon,
+        // so the 1h/3h row below always keeps its figures.
+        var feels = Api.v(d, "feels");
+        var nc = nowcastText(d);
+        if (feels != null || nc != null) {
+            feelsNowcastRow(dc, feels == null ? null
+                : res(Rez.Strings.FeelsLike) + " " + feels.toNumber().toString() + "°", nc);
+        }
         // The compass point used to sit inline here ("... m/s S"), ambiguous
         // next to "m/s" whenever the wind happened to blow from the south
         // (found 2026-10-13, not a new bug — just coincidence of the day's
@@ -232,12 +243,19 @@ module Pages {
         var compassRight = compassRow(dc, dir, windSrcLabel);
         drawSnowDepth(dc, compassRight, compassRowY, dc.getFontHeight(Graphics.FONT_SMALL));
 
-        drawRoadIce(dc);
+        drawWarning(dc);
         rainLikelihood(dc, _y, t);
 
-        // One age per page here rather than two: the earlier "8 min · 8 min"
-        // read as a repeat rather than as two different fields.
-        updated(dc, Fmt.age(Api.v(d, "atW")), Api.landState);
+        // "Place · age" (roadmap C22). One age per page rather than two: the
+        // earlier "8 min · 8 min" read as a repeat, not two different fields.
+        var atW = Api.v(d, "atW");
+        var age = Fmt.age(atW != null ? atW : Api.v(d, "atT"));
+        if (shortName != null) {
+            var room = (w(dc) * 0.62).toNumber()
+                - dc.getTextWidthInPixels(" · " + age, Graphics.FONT_XTINY);
+            age = fit(dc, shortName, Graphics.FONT_XTINY, room) + " · " + age;
+        }
+        updated(dc, age, Api.landState);
     }
 
     //! Rain-likelihood row, replacing the old 6-hourly forecast strip —
@@ -257,6 +275,9 @@ module Pages {
     //! rain-vs-snow flag, so this is a temperature approximation, not a
     //! real precipitation-type field; it can be wrong right at 0°C where
     //! sleet exists, same honest limitation as any threshold-based call.
+    //! v1.3 (roadmap C11): the icon follows FMI's precipitation form (`pf`)
+    //! instead of guessing from temperature. The old below-zero guess remains
+    //! only for a cache from before `pf` existed.
     function rainLikelihood(dc as Graphics.Dc, top as Number, landTemp as Float?) as Void {
         var pop1h = Api.v(Api.forecast, "pop1h");
         var pop3h = Api.v(Api.forecast, "pop3h");
@@ -265,19 +286,54 @@ module Pages {
         var cx = (w(dc) / 2).toNumber();
         var lineH = dc.getFontHeight(Graphics.FONT_XTINY);
         var numbers = "1h " + popText(pop1h) + "   3h " + popText(pop3h);
-        var isSnow = landTemp != null && landTemp < 0.0;
+        var pf = Api.v(Api.land, "pf");
+        if (pf == null) { pf = (landTemp != null && landTemp < 0.0) ? 3 : 1; }
 
         var iconSize = (lineH * 0.62).toNumber();
         var gap = 4;
         var tw = dc.getTextWidthInPixels(numbers, Graphics.FONT_XTINY);
-        var left = cx - (iconSize + gap + tw) / 2;
-        if (isSnow) {
-            Icons.snowflake(dc, left, top + ((lineH - iconSize) / 2).toNumber(), iconSize, Theme.DIM);
+        var iconsW = pf == 2 ? iconSize * 2 + 2 : iconSize;
+        var left = cx - (iconsW + gap + tw) / 2;
+        var iy = top + ((lineH - iconSize) / 2).toNumber();
+        // Icons.ice, not Icons.snowflake: the 4-arm flake reads as "+" at row
+        // size (found again on fenix 7, 2026-11-23; same lesson as snow depth).
+        if (pf == 3 || pf == 7 || pf == 8) {
+            Icons.ice(dc, left, iy, iconSize, Theme.DIM);
+        } else if (pf == 4 || pf == 5) {
+            // Freezing: the raindrop in ice blue — same colour the glance uses
+            // for ice, so it reads differently from ordinary rain.
+            Icons.raindrop(dc, left, iy, iconSize, Theme.COLD);
+        } else if (pf == 2) {
+            Icons.raindrop(dc, left, iy, iconSize, Theme.DIM);
+            Icons.ice(dc, left + iconSize + 2, iy, iconSize, Theme.DIM);
         } else {
-            Icons.raindrop(dc, left, top + ((lineH - iconSize) / 2).toNumber(), iconSize, Theme.DIM);
+            Icons.raindrop(dc, left, iy, iconSize, Theme.DIM);
         }
         dc.setColor(Theme.DIM, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(left + iconSize + gap, top, Graphics.FONT_XTINY, numbers, Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(left + iconsW + gap, top, Graphics.FONT_XTINY, numbers, Graphics.TEXT_JUSTIFY_LEFT);
+    }
+
+    //! MIP: "Tuntuu -4°   ⏱ 45 min" as one centred line; either half may be
+    //! absent. Advances the stack like row().
+    function feelsNowcastRow(dc as Graphics.Dc, feels as String?, nc as String?) as Void {
+        var font = Graphics.FONT_XTINY;
+        var fh = dc.getFontHeight(font);
+        var size = (fh * 0.62).toNumber();
+        var between = 12;
+        var fW = feels == null ? 0 : dc.getTextWidthInPixels(feels, font);
+        var nW = nc == null ? 0 : size + 4 + dc.getTextWidthInPixels(nc, font);
+        var x = (w(dc) - (fW + nW + (fW > 0 && nW > 0 ? between : 0))) / 2;
+        if (feels != null) {
+            dc.setColor(Theme.DIM, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(x, _y, font, feels, Graphics.TEXT_JUSTIFY_LEFT);
+            x += fW + between;
+        }
+        if (nc != null) {
+            Icons.clock(dc, x, _y + ((fh - size) / 2).toNumber(), size, Theme.INK);
+            dc.setColor(Theme.INK, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(x + size + 4, _y, font, nc, Graphics.TEXT_JUSTIFY_LEFT);
+        }
+        _y += fh;
     }
 
     function popText(pop as Float?) as String {
@@ -293,22 +349,24 @@ module Pages {
     //! different words, not just different colours, since colour alone
     //! disappears on a 1-bit screen (§24) and a mono port is a live
     //! possibility for this app.
+    //!
+    //! v1.3 (roadmap C13/C22): grew from road ice alone into every active
+    //! warning — freezing rain, road ice, FMI's land warnings — taking turns
+    //! in this one row, one second each (Warnings.current(); PageView drives
+    //! the redraw). Still absent when nothing is active.
     (:mipTheme)
-    function drawRoadIce(dc as Graphics.Dc) as Void {
-        var level = Api.v(Api.road, "level");
-        if (level == null) { return; }
-
-        var text = null;
-        var colour = Theme.OVER;
-        if (level.equals("high")) {
-            text = res(Rez.Strings.BlackIceWarning);
-            colour = Theme.HOT;
-        } else if (level.equals("moderate")) {
-            text = res(Rez.Strings.IcyRoadWarning);
-        }
-        if (text == null) { return; }
-
-        iconRow(dc, :ice, Graphics.FONT_XTINY, text, colour, 4);
+    function drawWarning(dc as Graphics.Dc) as Void {
+        var all = Warnings.list();
+        var n = all.size();
+        if (n == 0) { return; }
+        var idx = Warnings.index(n);
+        var code = all[idx][0];
+        var text = Labels.warn(code);
+        if (n > 1) { text = text + " " + (idx + 1) + "/" + n; }
+        // No gap after: on a 260 px MIP screen the precipitation row below
+        // otherwise touches the fixed footer (fenix 7 simulator, 2026-11-23).
+        iconRow(dc, Warnings.isIce(code) ? :ice : :warning, Graphics.FONT_XTINY, text,
+                Warnings.colour(all[idx][1]), 0);
     }
 
     //! Exception row: snow depth at the station, present only when it's
@@ -378,6 +436,50 @@ module Pages {
             dc.drawText(x + iconSize + 4, rowY + (rowH - dc.getFontHeight(font)) / 2, font, text,
                 Graphics.TEXT_JUSTIFY_LEFT);
         }
+    }
+
+    // ---------------------------------------------------------------- road
+
+    //! MIP-tier Road page (v1.3, roadmap C16) — AmoledRoad.mc is the AMOLED
+    //! equivalent. Same data, plainer layout. No hour-by-hour outlook (dropped
+    //! 2026-11-23, Nico).
+    (:mipTheme)
+    function drawRoad(dc as Graphics.Dc) as Void {
+        headerPlain(dc, res(Rez.Strings.PageRoad), null);
+        var r = Api.road;
+        var rt = Api.v(r, "rTemp");
+        if (r == null || rt == null) {
+            if (!loading(dc, Api.roadState)) { message(dc, Rez.Strings.NoRoadStation); }
+            return;
+        }
+
+        stackStart(dc, 0.19);
+        iconRowUnit(dc, :temp, Graphics.FONT_NUMBER_MILD, Fmt.tempValue(rt), "°C",
+                    Theme.tempColour(rt), -6);
+        var at = Api.v(r, "aTemp");
+        if (at != null) {
+            iconRow(dc, :temp, Graphics.FONT_XTINY, res(Rez.Strings.AirTemp) + " " + Fmt.temp(at),
+                    Theme.DIM, 2);
+        }
+        var cond = Api.v(r, "rCond");
+        if (cond != null) {
+            var level = Api.v(r, "level");
+            var colour = Theme.DIM;
+            if (level != null && level.equals("high")) { colour = Theme.HOT; }
+            else if (level != null && level.equals("moderate")) { colour = Theme.OVER; }
+            row(dc, Graphics.FONT_XTINY, fit(dc, cond, Graphics.FONT_XTINY, (w(dc) * 0.8).toNumber()),
+                colour, 4);
+        }
+        drawWarning(dc);
+
+        // Station name on its own row (full width), age in the footer — sharing
+        // one footer line cut the name to nothing (2026-11-23).
+        var name = roadStationName(Api.v(r, "rName"));
+        if (name != null) {
+            row(dc, Graphics.FONT_XTINY, fit(dc, name, Graphics.FONT_XTINY, (w(dc) * 0.8).toNumber()),
+                Theme.DIM, 2);
+        }
+        updated(dc, Fmt.age(Api.v(r, "rAt")), Api.roadState);
     }
 
     // ----------------------------------------------------------------- sea
@@ -702,6 +804,38 @@ module Pages {
         return t + "…";
     }
 
+    //! Fintraffic road-station ids are "yt3495_Tampere_Rautaharkko" — the
+    //! code before the first underscore means nothing to a reader, the rest is
+    //! the place. Both tiers' Road pages use this.
+    function roadStationName(name as String?) as String? {
+        if (name == null) { return null; }
+        var i = name.find("_");
+        var rest = i == null ? name : name.substring(i + 1, name.length());
+        var out = "";
+        var j = rest.find("_");
+        while (j != null) {
+            out = out + rest.substring(0, j) + " ";
+            rest = rest.substring(j + 1, rest.length());
+            j = rest.find("_");
+        }
+        return out + rest;
+    }
+
+    //! v1.3 (roadmap C14), shared by both tiers: "15 min" before
+    //! precipitation starts, "–16:40" before it stops, or null when the
+    //! nowcast has nothing within 2 h or the moment has passed.
+    function nowcastText(d as Dictionary?) as String? {
+        if (d == null) { return null; }
+        var now = Time.now().value();
+        var start = Api.v(d, "ncStart");
+        if (start != null && start > now) {
+            return ((start - now + 59) / 60).toNumber().toString() + " min";
+        }
+        var stop = Api.v(d, "ncStop");
+        if (stop != null && stop > now) { return "–" + Fmt.clock(stop); }
+        return null;
+    }
+
     function res2(id as ResourceId) as String { return WatchUi.loadResource(id) as String; }
 
     //! The message for whatever actually went wrong.
@@ -853,7 +987,9 @@ module Pages {
         // cost. Two icon+text clusters measured and centred as one group,
         // same approach as drawRainIconText() on Land.
         var windText = Fmt.windRound(wind[base]) + " (" + Fmt.windRound(gust[base]) + ")";
-        var rainText = Fmt.one(rain[base]) + " mm" + popSuffix(pop[base]);
+        var snow = Api.v(d, "snow");
+        var isSnow = snowCm(snow, base) != null;
+        var rainText = precipText(rain, snow, base) + popSuffix(pop[base]);
         var rowIconSize = (xtinyH * 0.62).toNumber();
         var iconGap = 3;
         var clusterGap = 10;
@@ -868,7 +1004,11 @@ module Pages {
         dc.drawText(rowLeft2 + windIconW + iconGap, top, Graphics.FONT_XTINY, windText,
                     Graphics.TEXT_JUSTIFY_LEFT);
         var rainX = rowLeft2 + windIconW + iconGap + windTw + clusterGap;
-        Icons.raindrop(dc, rainX, iy2, rowIconSize, Theme.DIM);
+        if (isSnow) {
+            Icons.ice(dc, rainX, iy2, rowIconSize, Theme.DIM);
+        } else {
+            Icons.raindrop(dc, rainX, iy2, rowIconSize, Theme.DIM);
+        }
         dc.drawText(rainX + rowIconSize + iconGap, top, Graphics.FONT_XTINY, rainText,
                     Graphics.TEXT_JUSTIFY_LEFT);
         top += xtinyH + 6;
@@ -908,7 +1048,7 @@ module Pages {
                         Graphics.TEXT_JUSTIFY_CENTER);
             y += xtinyH;
             dc.setColor(Theme.DIM, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(colCx, y, Graphics.FONT_XTINY, Fmt.one(rain[base + i + 1]) + " mm",
+            dc.drawText(colCx, y, Graphics.FONT_XTINY, precipText(rain, snow, base + i + 1),
                         Graphics.TEXT_JUSTIFY_CENTER);
             y += xtinyH;
             // Mean/gust, same midday-closest point and the same "mean
@@ -942,6 +1082,23 @@ module Pages {
     //! probability, 0-100) is distinct from the rain-mm total already on
     //! this row (RESEARCH.md §27 update, 2026-10-15): a dry forecast can
     //! still carry a real chance of rain, and vice versa.
+    //! Day precipitation for the Forecast page: "~13 cm" when the backend
+    //! says the day is mostly snow (1 mm water ≈ 1 cm fresh snow, hence the
+    //! "~"; the fonts have no "≈"), otherwise millimetres as before.
+    //! Nico's call, 2026-12-10, after "13,1 mm" during a snowstorm.
+    function precipText(rain as Array, snow as Array?, i as Number) as String {
+        var cm = snowCm(snow, i);
+        if (cm != null) {
+            return cm < 1.0 ? "<1 cm" : "~" + Math.round(cm).toNumber().toString() + " cm";
+        }
+        return Fmt.one(rain[i]) + " mm";
+    }
+
+    function snowCm(snow as Array?, i as Number) as Float? {
+        if (snow == null || i >= snow.size()) { return null; }
+        return snow[i];
+    }
+
     function popSuffix(pop as Float?) as String {
         if (pop == null) { return ""; }
         return "  ·  " + Math.round(pop).toNumber().toString() + " %";

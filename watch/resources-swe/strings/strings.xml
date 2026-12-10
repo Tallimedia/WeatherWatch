@@ -75,7 +75,7 @@
     <string id="SeaWindSevere">Stormvarning</string>
     <string id="SeaWaveModerate">Hög sjö</string>
     <string id="SeaWaveSevere">Stormsjö</string>
-    <string id="Gust">by</string>
+    <string id="Gust">By</string>
     <string id="WaterTemp">Vatten</string>
     <string id="AirTemp">Luft</string>
     <string id="SeaTemp">Hav</string>
@@ -94,4 +94,18 @@
     <string id="NoBuoyArea">Ingen boj i området</string>
     <string id="NoBuoy">Ingen bojdata</string>
     <string id="Attribution">Källa: Meteorologiska institutet</string>
+
+    <!-- v1.3 winter release (roadmap C15/C16/C12) -->
+    <string id="SetShowLand">Landsida</string>
+    <string id="SetShowLandDesc">Vädret på din ort just nu.</string>
+    <string id="SetShowRoad">Vägsida</string>
+    <string id="SetShowRoadDesc">Vägbanans temperatur, lufttemperatur och väglag vid närmaste vägväderstation.</string>
+    <string id="SetShowSea">Havssida</string>
+    <string id="SetShowSeaDesc">Vinden vid din havsstation.</string>
+    <string id="SetShowWaves">Vågsida</string>
+    <string id="SetShowWavesDesc">Våghöjd och vattentemperatur.</string>
+    <string id="PageRoad">Väg</string>
+    <string id="RoadStation">Vägstation</string>
+    <string id="NoRoadStation">Ingen vägstation i närheten</string>
+    <string id="FeelsLike">Känns</string>
 </strings>

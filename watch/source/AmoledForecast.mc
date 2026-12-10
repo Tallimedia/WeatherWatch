@@ -89,11 +89,12 @@ module AmoledForecast {
         // clusters centred together as one group (same technique the MIP
         // page's own version already proved).
         var windText = Fmt.windRound(wind[base]) + " (" + Fmt.windRound(gust[base]) + ")";
-        var rainText = Fmt.one(rain[base]) + " mm" + Pages.popSuffix(pop[base]);
+        var snow = Api.v(d, "snow");
+        var rainText = Pages.precipText(rain, snow, base) + Pages.popSuffix(pop[base]);
         var rowIconH = (xtinyH * 0.85).toNumber();
         var wbmp = windBmp();
         var windIconW = (rowIconH * wbmp.getWidth() / wbmp.getHeight()).toNumber();
-        var rbmp = rainBmp();
+        var rbmp = Pages.snowCm(snow, base) != null ? AmoledLand.snowBmp() : rainBmp();
         var rainIconW = (rowIconH * rbmp.getWidth() / rbmp.getHeight()).toNumber();
         var iconGap = SZ2(w, 6);
         var clusterGap = SZ2(w, 14);
@@ -123,6 +124,18 @@ module AmoledForecast {
         // ±0.25w after Nico found the full split crowded the round bezel).
         var colOffset = (w * 0.17).toNumber();
         var smallIcon = (h * 0.06).toNumber();
+        // Fit the five rows (day, icon, high/low, rain, wind) above the page
+        // dots: on a real quatix 8 the wind row ("4 (10)", "5 (11)") sat on
+        // the dots and was clipped by the round edge (2026-12-10). Shrink
+        // the icon first, then the gaps; screens with room are unchanged.
+        var gap = 2;
+        var bottom = (h * 0.90).toNumber();
+        var need = 4 * xtinyH + smallIcon + 3 * gap;
+        if (top + need > bottom) {
+            smallIcon = smallIcon - (top + need - bottom);
+            var minIcon = (h * 0.035).toNumber();
+            if (smallIcon < minIcon) { smallIcon = minIcon; gap = 0; }
+        }
         for (var i = 0; i < 2; i += 1) {
             var colCx = i == 0 ? cx - colOffset : cx + colOffset;
             var y = top;
@@ -131,21 +144,21 @@ module AmoledForecast {
                 : "+" + dayN.toString() + " " + Pages.res(Rez.Strings.DayAbbrev);
             dc.setColor(Theme.DIM, Graphics.COLOR_TRANSPARENT);
             dc.drawText(colCx, y, Graphics.FONT_XTINY, colLabel, Graphics.TEXT_JUSTIFY_CENTER);
-            y += xtinyH + 2;
+            y += xtinyH + gap;
             Pages.drawWx(dc, sym[base + i + 1], (colCx - smallIcon / 2).toNumber(), y, smallIcon);
-            y += smallIcon + 2;
+            y += smallIcon + gap;
             dc.setColor(Theme.INK, Graphics.COLOR_TRANSPARENT);
             dc.drawText(colCx, y, Graphics.FONT_XTINY,
                 Pages.hiLo(hi[base + i + 1], lo[base + i + 1]), Graphics.TEXT_JUSTIFY_CENTER);
-            y += xtinyH + 1;
+            y += xtinyH + (gap > 0 ? 1 : 0);
             // Icon+text clusters tried here (2026-10-28) and reverted —
             // too tight at this column width, the right column's icon
             // bled past the rim into the pager dots. Plain text only,
             // same as the MIP page's own proven version.
             dc.setColor(Theme.DIM, Graphics.COLOR_TRANSPARENT);
             dc.drawText(colCx, y, Graphics.FONT_XTINY,
-                Fmt.one(rain[base + i + 1]) + " mm", Graphics.TEXT_JUSTIFY_CENTER);
-            y += xtinyH + 1;
+                Pages.precipText(rain, snow, base + i + 1), Graphics.TEXT_JUSTIFY_CENTER);
+            y += xtinyH + (gap > 0 ? 1 : 0);
             dc.drawText(colCx, y, Graphics.FONT_XTINY,
                 Pages.fit(dc, Fmt.windRound(wind[base + i + 1]) + " (" + Fmt.windRound(gust[base + i + 1]) + ")",
                     Graphics.FONT_XTINY, (w * 0.26).toNumber()),

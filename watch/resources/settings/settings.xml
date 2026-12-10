@@ -113,8 +113,36 @@
                 <listEntry value="1">@Strings.OrderSea</listEntry>
             </settingConfig>
         </setting>
+        <setting propertyKey="@Properties.showLand" title="@Strings.SetShowLand"
+                 prompt="@Strings.SetShowLandDesc">
+            <settingConfig type="list">
+                <listEntry value="0">@Strings.Off</listEntry>
+                <listEntry value="1">@Strings.On</listEntry>
+            </settingConfig>
+        </setting>
         <setting propertyKey="@Properties.showForecast" title="@Strings.SetShowForecast"
                  prompt="@Strings.SetShowForecastDesc">
+            <settingConfig type="list">
+                <listEntry value="0">@Strings.Off</listEntry>
+                <listEntry value="1">@Strings.On</listEntry>
+            </settingConfig>
+        </setting>
+        <setting propertyKey="@Properties.showRoad" title="@Strings.SetShowRoad"
+                 prompt="@Strings.SetShowRoadDesc">
+            <settingConfig type="list">
+                <listEntry value="0">@Strings.Off</listEntry>
+                <listEntry value="1">@Strings.On</listEntry>
+            </settingConfig>
+        </setting>
+        <setting propertyKey="@Properties.showSea" title="@Strings.SetShowSea"
+                 prompt="@Strings.SetShowSeaDesc">
+            <settingConfig type="list">
+                <listEntry value="0">@Strings.Off</listEntry>
+                <listEntry value="1">@Strings.On</listEntry>
+            </settingConfig>
+        </setting>
+        <setting propertyKey="@Properties.showWaves" title="@Strings.SetShowWaves"
+                 prompt="@Strings.SetShowWavesDesc">
             <settingConfig type="list">
                 <listEntry value="0">@Strings.Off</listEntry>
                 <listEntry value="1">@Strings.On</listEntry>

@@ -51,7 +51,14 @@
     devices) showed vivoactive5 crashing on every launch in 1.2.42 (Symbol
     Not Found at AmoledLand.mc:127, the first scaled icon; the simulator
     had passed it). vivoactive5 and instinct3amoled45mm moved to the MIP
-    tier, nothing else changed.
+    tier, nothing else changed; 1.3.0, 2026-12-10 — "the winter release"
+    (FI-WEATHER-ROADMAP.md C11-C16, C22, C23, C26): precipitation type,
+    feels-like, FMI land warnings (rotating chip, glance short names),
+    nowcast, page on/off settings, new Road page, Forecast daily totals from
+    hourly sums with snow shown in cm on mostly-snow days, Land hero icon
+    following the forecast symbol with day/night art. Promoted from
+    beta/v1.3-winter after its 1.3.0-1.3.02 beta builds were confirmed on
+    real quatix 8 hardware (Inari black ice, Espoo snowstorm).
 
     The beta entry used a7c41e2b9d364f158e0b73a2c65d9f04 (0.1.0–0.1.8). Garmin
     will not promote a beta to a public listing: "If you want to publish your
@@ -80,7 +87,7 @@
         type="widget"
         name="@Strings.AppName"
         entry="FIWeatherWatchApp"
-        version="1.2.43"
+        version="1.3.0"
         launcherIcon="@Drawables.LauncherIcon"
         minApiLevel="3.4.0">
 

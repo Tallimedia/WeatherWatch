@@ -41,9 +41,11 @@ module AmoledLand {
     var _rainBmp = null;
     var _tempBmp = null;
     var _arrowBmp = null;
-    var _skyClearBmp = null;
     var _updateBmp = null;
     var _snowBmp = null;
+    var _freezingBmp = null;
+    var _feelsBmp = null;
+    var _nowcastBmp = null;
 
     function windBmp() as WatchUi.BitmapResource {
         if (_windBmp == null) { _windBmp = WatchUi.loadResource(Rez.Drawables.IconWindBitmap); }
@@ -61,10 +63,6 @@ module AmoledLand {
         if (_arrowBmp == null) { _arrowBmp = WatchUi.loadResource(Rez.Drawables.IconArrowBitmap); }
         return _arrowBmp;
     }
-    function skyClearBmp() as WatchUi.BitmapResource {
-        if (_skyClearBmp == null) { _skyClearBmp = WatchUi.loadResource(Rez.Drawables.IconSkyClearBitmap); }
-        return _skyClearBmp;
-    }
     function updateBmp() as WatchUi.BitmapResource {
         if (_updateBmp == null) { _updateBmp = WatchUi.loadResource(Rez.Drawables.IconUpdateBitmap); }
         return _updateBmp;
@@ -72,6 +70,19 @@ module AmoledLand {
     function snowBmp() as WatchUi.BitmapResource {
         if (_snowBmp == null) { _snowBmp = WatchUi.loadResource(Rez.Drawables.IconSnowBitmap); }
         return _snowBmp;
+    }
+
+    function freezingBmp() as WatchUi.BitmapResource {
+        if (_freezingBmp == null) { _freezingBmp = WatchUi.loadResource(Rez.Drawables.IconFreezingRainBitmap); }
+        return _freezingBmp;
+    }
+    function feelsBmp() as WatchUi.BitmapResource {
+        if (_feelsBmp == null) { _feelsBmp = WatchUi.loadResource(Rez.Drawables.IconFeelsLikeBitmap); }
+        return _feelsBmp;
+    }
+    function nowcastBmp() as WatchUi.BitmapResource {
+        if (_nowcastBmp == null) { _nowcastBmp = WatchUi.loadResource(Rez.Drawables.IconNowcastBitmap); }
+        return _nowcastBmp;
     }
 
     function draw(dc as Graphics.Dc, pageIndex as Number, pageCount as Number) as Void {
@@ -94,7 +105,6 @@ module AmoledLand {
         var gust = Api.v(d, "gust");
         var dir = Api.v(d, "dir");
         var name = Api.v(d, "name");
-        var km = Api.v(d, "dist");
         var shortName = Fmt.dropPrefix(name, Config.landPlace());
 
         dc.setColor(Theme.INK, Theme.BG);
@@ -103,7 +113,7 @@ module AmoledLand {
         rim(dc, cx, cy, s);
         arcGauge(dc, cx, cy, s, t);
         var titleBottom = title(dc, cx, cy, s, Pages.res(Rez.Strings.PageLand));
-        roadIceBanner(dc, cx, s, titleBottom);
+        warningChip(dc, cx, s, titleBottom);
 
         // Monkey C's drawText anchors y at the TOP of the text, not an SVG
         // baseline — so unlike the shape helpers above (rim/arc/rose, which
@@ -126,18 +136,47 @@ module AmoledLand {
         var tempIconW = (tempIconH * tbmp.getWidth() / tbmp.getHeight()).toNumber();
         dc.drawScaledBitmap(SX(cx, s, 64), readingTop + (readingH - tempIconH) / 2, tempIconW, tempIconH, tbmp);
 
-        heroSky(dc, SX(cx, s, 366), readingTop + readingH / 2, SZ(s, 70));
+        heroSky(dc, SX(cx, s, 366), readingTop + readingH / 2, SZ(s, 70),
+                Api.v(Api.forecast, "nSym"));
 
-        if (shortName != null) {
-            // Centred on the dial's true centre (240), not the hero
-            // number's own off-centre mock position (200) — the place
-            // name shouldn't have inherited that asymmetry. Found on real
-            // hardware, 2026-10-28.
-            dc.setColor(Theme.FAINT, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(SX(cx, s, 240), y, Graphics.FONT_XTINY,
-                shortName + " · " + Fmt.dist(km), Graphics.TEXT_JUSTIFY_CENTER);
+        // Feels-like right under the temperature, in the slot the place name
+        // used to hold — the place moved to the footer, the distance was
+        // dropped (Nico, 2026-11-22, roadmap C22). Icon + value, dim, so it
+        // reads as a qualifier of the big number, not a second reading.
+        // The row keeps its height when there's no value, so nothing below
+        // jumps around between refreshes.
+        //
+        // The nowcast shares this row (Nico, 2026-11-23): it first took over
+        // the 1h/3h row, which hid those figures exactly when precipitation
+        // was coming. Here it sits beside feels-like: icon + "45 min" when it
+        // starts soon, icon + "–16:40" when it stops. Each half draws only
+        // when it has a value; the pair is centred as a whole.
+        var feels = Api.v(d, "feels");
+        var nc = Pages.nowcastText(d);
+        var rowH = dc.getFontHeight(Graphics.FONT_XTINY);
+        var iconH = (rowH * 0.95).toNumber();
+        var gap = SZ(s, 6);
+        var between = SZ(s, 26);
+        var ftext = feels != null ? feels.toNumber().toString() + "°" : null;
+        var fbmp = ftext != null ? feelsBmp() : null;
+        var nbmp = nc != null ? nowcastBmp() : null;
+        var fW = fbmp == null ? 0 : (iconH * fbmp.getWidth() / fbmp.getHeight()).toNumber() + gap
+            + dc.getTextWidthInPixels(ftext, Graphics.FONT_XTINY);
+        var nW = nbmp == null ? 0 : (iconH * nbmp.getWidth() / nbmp.getHeight()).toNumber() + gap
+            + dc.getTextWidthInPixels(nc, Graphics.FONT_XTINY);
+        var x = SX(cx, s, 240) - (fW + nW + (fW > 0 && nW > 0 ? between : 0)) / 2;
+        if (fbmp != null) {
+            x += bmpAt(dc, fbmp, x, y + (rowH - iconH) / 2, iconH) + gap;
+            dc.setColor(Theme.DIM, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(x, y, Graphics.FONT_XTINY, ftext, Graphics.TEXT_JUSTIFY_LEFT);
+            x += dc.getTextWidthInPixels(ftext, Graphics.FONT_XTINY) + between;
         }
-        y += dc.getFontHeight(Graphics.FONT_XTINY) + SZ(s, 8);
+        if (nbmp != null) {
+            x += bmpAt(dc, nbmp, x, y + (rowH - iconH) / 2, iconH) + gap;
+            dc.setColor(Theme.INK, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(x, y, Graphics.FONT_XTINY, nc, Graphics.TEXT_JUSTIFY_LEFT);
+        }
+        y += rowH + SZ(s, 8);
 
         dc.setColor(Theme.FAINT, Graphics.COLOR_TRANSPARENT);
         dc.drawLine(SX(cx, s, 90), y, SX(cx, s, 390), y);
@@ -202,29 +241,46 @@ module AmoledLand {
 
         var pop1h = Api.v(Api.forecast, "pop1h");
         var pop3h = Api.v(Api.forecast, "pop3h");
-        var isSnow = t != null && t < 0.0;
         // Icon only, no "Sade" word — same move as the wind row: the icon
         // plus "1h"/"3h" on the pills themselves already says what this
         // row is, so the label was redundant.
         var pillH = SZ(s, 22);
         var rainIconH = (pillH * 0.85).toNumber();
         var rainIconY = y + (pillH - rainIconH) / 2;
-        if (isSnow) {
-            Icons.snowflake(dc, SX(cx, s, 108), rainIconY, rainIconH, Theme.DIM);
-        } else {
-            var rbmp = rainBmp();
-            var rainIconW = (rainIconH * rbmp.getWidth() / rbmp.getHeight()).toNumber();
-            dc.drawScaledBitmap(SX(cx, s, 108), rainIconY, rainIconW, rainIconH, rbmp);
-        }
-        rainPill(dc, SX(cx, s, 135), y, SZ(s, 10), pillH, pop1h, "1h");
-        rainPill(dc, SX(cx, s, 260), y, SZ(s, 10), pillH, pop3h, "3h");
+        // 1h / 3h always; the nowcast sits beside feels-like above. Measured
+        // and centred as one group: the old fixed x-positions ran "1h 100%"
+        // into "3h 100%" (simulator, 2026-11-23).
+        var pf = Api.v(d, "pf");
+        var t1 = "1h " + popLabel(pop1h);
+        var t3 = "3h " + popLabel(pop3h);
+        var font = Graphics.FONT_XTINY;
+        var iconW = (pf == 2) ? (rainIconH * 1.6).toNumber() : rainIconH;
+        var gapIcon = SZ(s, 10);
+        var gapPair = SZ(s, 24);
+        var total = iconW + gapIcon + dc.getTextWidthInPixels(t1, font) + gapPair
+            + dc.getTextWidthInPixels(t3, font);
+        var left = SX(cx, s, 240) - total / 2;
+        precipIcon(dc, left + (pf == 2 ? iconW / 3 : 0), rainIconY, rainIconH, pf, t);
+        var textY = y + pillH / 2 - dc.getFontHeight(font) / 2;
+        var tx = left + iconW + gapIcon;
+        dc.setColor(Theme.DIM, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(tx, textY, font, t1, Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(tx + dc.getTextWidthInPixels(t1, font) + gapPair, textY, font, t3,
+            Graphics.TEXT_JUSTIFY_LEFT);
         y += pillH + SZ(s, 8);
 
         // Small, always-visible footer indicator — independent of the top
         // banner slot, which a real weather warning can occupy for days
         // at a time in winter (Nico's call, 2026-10-28): the update notice
         // needs a spot that isn't at the mercy of road-ice season.
-        var ageText = Fmt.age(Api.v(d, "atW"));
+        // "Place · age" — the place name moved here from under the
+        // temperature (roadmap C22). This is the narrowest part of the round
+        // screen, so the name is shortened to fit and the age never is.
+        // Wind's time first (the page's busiest reading), the temperature's when
+        // the station has no wind sensor and the wind was borrowed — otherwise
+        // the age showed "–" (Helsinki Kaisaniemi, 2026-11-23).
+        var atW = Api.v(d, "atW");
+        var ageText = footerText(dc, s, shortName, Fmt.age(atW != null ? atW : Api.v(d, "atT")));
         // Off until C5i's backend half (a real `latest_version` field on
         // /v1/observations, compared against Config.VERSION) is actually
         // built — this was a hardcoded `true` sim-only test fake that
@@ -340,19 +396,20 @@ module AmoledLand {
     //! Returns whether it actually drew a banner — the update badge below
     //! shares this slot and only shows when a real weather warning isn't
     //! already using it (safety info outranks a software nag).
-    function roadIceBanner(dc as Graphics.Dc, cx as Float, s as Float, titleBottom as Number) as Boolean {
-        var level = Api.v(Api.road, "level");
-        if (level == null) { return false; }
-        var text = null;
-        var colour = Theme.OVER;
-        if (level.equals("high")) {
-            text = Pages.res(Rez.Strings.BlackIceWarning);
-            colour = Theme.HOT;
-        } else if (level.equals("moderate")) {
-            text = Pages.res(Rez.Strings.IcyRoadWarning);
-        }
-        if (text == null) { return false; }
-        text = text.toUpper();
+    //! v1.3 (roadmap C13/C22): every active warning, not just road ice —
+    //! freezing rain, road ice, FMI's land warnings — taking turns in this one
+    //! chip, one second each (Warnings.current(); PageView drives the redraw).
+    //! The chip itself is unchanged from the road-ice banner it grew out of.
+    function warningChip(dc as Graphics.Dc, cx as Float, s as Float, titleBottom as Number) as Boolean {
+        var all = Warnings.list();
+        var n = all.size();
+        if (n == 0) { return false; }
+        var idx = Warnings.index(n);
+        var cur = all[idx];
+        var colour = Warnings.colour(cur[1]);
+        var text = Labels.warn(cur[0]).toUpper();
+        // "1/3" so it's clear more are coming round, not a flicker.
+        if (n > 1) { text = text + " " + (idx + 1) + "/" + n; }
 
         // Chip width sized to the actual (scaled) text, not a fixed guess
         // — the original fixed 150px chip clipped "MUSTAA JÄÄTÄ" past its
@@ -404,29 +461,85 @@ module AmoledLand {
         return true;
     }
 
+    //! Precipitation-row icon from FMI's precipitation form (v1.3, roadmap
+    //! C11): rain/drizzle → raindrop, snow → snowflake, sleet → both,
+    //! freezing drizzle/rain → the freezing-rain icon. Falls back to the old
+    //! below-zero guess only when the backend sent no form (older cache).
+    function precipIcon(dc as Graphics.Dc, x as Number, y as Number, h as Number,
+                        pf as Number?, t as Numeric?) as Void {
+        if (pf == null) { pf = (t != null && t < 0.0) ? 3 : 1; }
+        if (pf == 4 || pf == 5) {
+            bmpAt(dc, freezingBmp(), x, y, h);
+        } else if (pf == 3 || pf == 7 || pf == 8) {
+            bmpAt(dc, snowBmp(), x, y, h);
+        } else if (pf == 2) {
+            var half = (h * 0.8).toNumber();
+            var rw = bmpAt(dc, rainBmp(), x - half / 3, y + (h - half) / 2, half);
+            bmpAt(dc, snowBmp(), x - half / 3 + rw + 1, y + (h - half) / 2, half);
+        } else {
+            bmpAt(dc, rainBmp(), x, y, h);
+        }
+    }
+
+    //! Draws a bitmap scaled to height `h`; returns the drawn width.
+    function bmpAt(dc as Graphics.Dc, bmp as WatchUi.BitmapResource, x as Number, y as Number, h as Number) as Number {
+        var w = (h * bmp.getWidth() / bmp.getHeight()).toNumber();
+        dc.drawScaledBitmap(x, y, w, h, bmp);
+        return w;
+    }
+
+    //! "Place · age", the place shortened until the pair fits the footer.
+    function footerText(dc as Graphics.Dc, s as Float, place as String?, age as String) as String {
+        if (place == null) { return age; }
+        var sep = " · ";
+        // ~300 of the mockup's 480: what the round screen really has at the
+        // footer's height (~336 px on a 454 px quatix 8). 250 cut "Kaisaniemi
+        // · 11 min" to "Kaisan…" (2026-11-23).
+        var maxW = SZ(s, 300);
+        var room = maxW - dc.getTextWidthInPixels(sep + age, Graphics.FONT_XTINY);
+        return Pages.fit(dc, place, Graphics.FONT_XTINY, room) + sep + age;
+    }
+
     //! Pre-composited illustration (gradient-shaded sun behind a cloud),
     //! not the hand-built Icons.wxClear+wxCloudy overlap used elsewhere —
     //! one real baked image beats faking depth with two flat shapes.
-    function heroSky(dc as Graphics.Dc, cx as Number, cy as Number, targetH as Number) as Void {
-        var bmp = skyClearBmp();
+    var _skyBmp = null;
+    var _skyRes = null;
+
+    //! FMI smartsymbol -> Nico's sky icon. 100+ = night. Codes checked
+    //! against FMI's own texts (2026-12-10): 21-39 rain, 41-49 sleet,
+    //! 51-59 snow (57-59 steady snowfall), 61-69 hail, 71-79 thunder.
+    function skyRes(code) {
+        if (code == null) { return Rez.Drawables.IconSkyClearBitmap; }
+        var night = code >= 100;
+        var c = code % 100;
+        if (c == 1) { return night ? Rez.Drawables.IconSkyClearNightBitmap : Rez.Drawables.IconSkySunBitmap; }
+        if (c == 2 || c == 4) { return night ? Rez.Drawables.IconSkyPartlyNightBitmap : Rez.Drawables.IconSkyClearBitmap; }
+        if (c == 6) { return night ? Rez.Drawables.IconSkyMostlyCloudyNightBitmap : Rez.Drawables.IconSkyMostlyCloudyBitmap; }
+        if (c == 7) { return night ? Rez.Drawables.IconSkyOvercastNightBitmap : Rez.Drawables.IconSkyOvercastBitmap; }
+        if (c == 9) { return Rez.Drawables.IconSkyFogBitmap; }
+        if (c >= 71) { return night ? Rez.Drawables.IconSkyThunderNightBitmap : Rez.Drawables.IconSkyThunderBitmap; }
+        if (c >= 51 && c <= 59) { return night ? Rez.Drawables.IconSkySnowNightBitmap : Rez.Drawables.IconSkySnowBitmap; }
+        if (c >= 41) { return night ? Rez.Drawables.IconSkySleetNightBitmap : Rez.Drawables.IconSkySleetBitmap; }
+        if (c >= 11) { return night ? Rez.Drawables.IconSkyRainNightBitmap : Rez.Drawables.IconSkyRainBitmap; }
+        return Rez.Drawables.IconSkyClearBitmap;
+    }
+
+    function heroSky(dc as Graphics.Dc, cx as Number, cy as Number, targetH as Number, code) as Void {
+        // One icon cached at a time: reload only when the symbol's art changes.
+        var res = skyRes(code);
+        if (_skyBmp == null || res != _skyRes) {
+            _skyBmp = null;
+            _skyBmp = WatchUi.loadResource(res);
+            _skyRes = res;
+        }
+        var bmp = _skyBmp;
         var h = targetH;
         var w = (h * bmp.getWidth() / bmp.getHeight()).toNumber();
         dc.drawScaledBitmap(cx - w / 2, cy - h / 2, w, h, bmp);
     }
 
-    //! Text only, no gauge at all — first tried with a track shown only
-    //! when empty (read as a stray mark at 0%, dropped), then with the
-    //! blue fill shown only once there was a real amount (looked fine once
-    //! real non-zero test data finally came through, but Nico's call
-    //! 2026-10-28 was to drop the whole gauge concept, not just the empty
-    //! state). `w`/`h` kept in the signature only to keep both call sites'
-    //! column spacing (x + w + 8) unchanged, not because anything is drawn
-    //! with them now.
-    function rainPill(dc as Graphics.Dc, x as Number, y as Number, w as Number, h as Number,
-                              pop as Numeric?, label as String) as Void {
-        dc.setColor(Theme.DIM, Graphics.COLOR_TRANSPARENT);
-        var popText = pop == null ? Fmt.DASH : Math.round(pop).toNumber().toString() + "%";
-        dc.drawText(x + w + 8, y + h / 2 - dc.getFontHeight(Graphics.FONT_XTINY) / 2,
-            Graphics.FONT_XTINY, label + " " + popText, Graphics.TEXT_JUSTIFY_LEFT);
+    function popLabel(pop as Numeric?) as String {
+        return pop == null ? Fmt.DASH : Math.round(pop).toNumber().toString() + "%";
     }
 }

@@ -75,7 +75,7 @@
     <string id="SeaWindSevere">Myrskyvaroitus</string>
     <string id="SeaWaveModerate">Suuri aallokko</string>
     <string id="SeaWaveSevere">Kova aallokko</string>
-    <string id="Gust">puuska</string>
+    <string id="Gust">Puuska</string>
     <string id="WaterTemp">Vesi</string>
     <string id="AirTemp">Ilma</string>
     <string id="SeaTemp">Meri</string>
@@ -94,4 +94,18 @@
     <string id="NoBuoyArea">Ei poijua alueella</string>
     <string id="NoBuoy">Ei poijutietoa</string>
     <string id="Attribution">Lähde: Ilmatieteen laitos</string>
+
+    <!-- v1.3 winter release (roadmap C15/C16/C12) -->
+    <string id="SetShowLand">Maasää-sivu</string>
+    <string id="SetShowLandDesc">Paikkakuntasi sää nyt.</string>
+    <string id="SetShowRoad">Tiesivu</string>
+    <string id="SetShowRoadDesc">Tienpinnan ja ilman lämpötila sekä tien kunto lähimmällä tiesääasemalla.</string>
+    <string id="SetShowSea">Merisää-sivu</string>
+    <string id="SetShowSeaDesc">Tuuli valitsemallasi merisääasemalla.</string>
+    <string id="SetShowWaves">Aallot-sivu</string>
+    <string id="SetShowWavesDesc">Aallonkorkeus ja veden lämpötila.</string>
+    <string id="PageRoad">Tiesää</string>
+    <string id="RoadStation">Tieasema</string>
+    <string id="NoRoadStation">Ei tieasemaa lähellä</string>
+    <string id="FeelsLike">Tuntuu</string>
 </strings>

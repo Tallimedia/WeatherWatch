@@ -1,6 +1,7 @@
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
+import Toybox.Timer;
 import Toybox.WatchUi;
 
 //! One view that renders whichever page is active.
@@ -12,37 +13,70 @@ class PageView extends WatchUi.View {
 
     hidden var _page as Number = 0;
 
+    //! Redraws once a second while 2+ warnings take turns in the chip (v1.3,
+    //! roadmap C22). Never runs otherwise — no wasted redraws, no battery cost
+    //! on a quiet day.
+    hidden var _rotate as Timer.Timer? = null;
+
     function initialize() {
         View.initialize();
-        _page = Config.seaFirst() ? 1 : 0;
+        _page = 0;
     }
 
-    function pageCount() as Number { return Config.showForecast() ? 5 : 4; }
+    // Page ids: 0 Land, 1 Sea, 2 Waves, 3 About, 4 Forecast, 5 Road.
+    // Fixed order with every page switchable on/off (v1.3, roadmap C15) —
+    // Garmin Connect Mobile can't reorder, so only Land- or Sea-first is a
+    // choice. Forecast and Road ride with Land ("the Land story"); About is
+    // always last and always there, so the list is never empty.
+    function order() as Array<Number> {
+        var land = [];
+        if (Config.showLand()) { land.add(0); }
+        if (Config.showForecast()) { land.add(4); }
+        if (Config.showRoad()) { land.add(5); }
+        var sea = [];
+        if (Config.showSea()) { sea.add(1); }
+        if (Config.showWaves()) { sea.add(2); }
+        var out = Config.seaFirst() ? sea.addAll(land) : land.addAll(sea);
+        out.add(3);
+        return out;
+    }
+
+    function pageCount() as Number { return order().size(); }
 
     function next() as Void { _page = (_page + 1) % pageCount(); WatchUi.requestUpdate(); }
     function prev() as Void { _page = (_page + pageCount() - 1) % pageCount(); WatchUi.requestUpdate(); }
 
-    // Page order, held as constants rather than rebuilt on each draw: pageAt
-    // runs inside onUpdate. About is last either way. Forecast (4) is opt-in
-    // (RESEARCH.md §27, Config.showForecast) and travels as a pair with Land
-    // directly after it in both orderings — it's conceptually part of "the
-    // Land story", not a sixth independent concept.
-    hidden const LAND_ORDER = [0, 1, 2, 3];
-    hidden const SEA_ORDER = [1, 2, 0, 3];
-    hidden const LAND_ORDER_FC = [0, 4, 1, 2, 3];
-    hidden const SEA_ORDER_FC = [1, 2, 0, 4, 3];
-
-    //! Maps the carousel position to a page, honouring both order settings.
+    //! Maps the carousel position to a page. The modulo also keeps a stale
+    //! index valid after a settings change turned pages off.
     hidden function pageAt(index as Number) as Number {
-        var fc = Config.showForecast();
-        var order = Config.seaFirst()
-            ? (fc ? SEA_ORDER_FC : SEA_ORDER)
-            : (fc ? LAND_ORDER_FC : LAND_ORDER);
-        return order[index % order.size()];
+        var o = order();
+        return o[index % o.size()];
     }
 
     function onShow() as Void {
         Api.refreshAll();
+    }
+
+    function onHide() as Void {
+        stopRotate();
+    }
+
+    hidden function manageRotate(which as Number) as Void {
+        var needed = (which == 0 || which == 5) && Warnings.count() > 1;
+        if (needed && _rotate == null) {
+            _rotate = new Timer.Timer();
+            _rotate.start(method(:onRotate), Warnings.ROTATE_MS, true);
+        } else if (!needed) {
+            stopRotate();
+        }
+    }
+
+    hidden function stopRotate() as Void {
+        if (_rotate != null) { _rotate.stop(); _rotate = null; }
+    }
+
+    function onRotate() as Void {
+        WatchUi.requestUpdate();
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
@@ -51,7 +85,9 @@ class PageView extends WatchUi.View {
         // (polygons/circles/rectangles), off by default otherwise.
         // FI-WEATHER-ROADMAP.md C5s.
         if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
-        drawPage(dc, pageAt(_page));
+        var which = pageAt(_page);
+        drawPage(dc, which);
+        manageRotate(which);
     }
 
     // Device-tier split (C5s): drawPage() is defined twice, each tagged for
@@ -71,6 +107,7 @@ class PageView extends WatchUi.View {
         if (which == 1) { AmoledSea.draw(dc, _page, pageCount()); return; }
         if (which == 2) { AmoledWaves.draw(dc, _page, pageCount()); return; }
         if (which == 4) { AmoledForecast.draw(dc, _page, pageCount()); return; }
+        if (which == 5) { AmoledRoad.draw(dc, _page, pageCount()); return; }
         AmoledAbout.draw(dc, _page, pageCount());
     }
 
@@ -82,6 +119,7 @@ class PageView extends WatchUi.View {
         else if (which == 1) { Pages.drawSea(dc); }
         else if (which == 2) { Pages.drawBuoy(dc); }
         else if (which == 4) { Pages.drawForecast(dc); }
+        else if (which == 5) { Pages.drawRoad(dc); }
         else { Pages.drawAbout(dc); }
         Pages.drawPager(dc, _page, pageCount());
     }

@@ -12,7 +12,7 @@ module Config {
     //! Shown at the foot of every page so a tester can say which build they are
     //! looking at. Must match `version` in manifest.xml — build-release.sh
     //! refuses to package if the two drift.
-    const VERSION = "1.2.43";
+    const VERSION = "1.3.0";
 
     // Gust limits are derived, not set: land is wind + 3, sea is wind + 5.
     // The offsets differ because the measured gust-minus-mean gap does —
@@ -56,6 +56,14 @@ module Config {
     //! having to find a setting first. Still a real toggle, so anyone who
     //! doesn't want the fifth page can turn it off.
     function showForecast() as Boolean { return num("showForecast", 1) == 1; }
+
+    //! Page switches (v1.3, roadmap C15). Land, Sea and Waves default on so an
+    //! existing install looks exactly as before; Road is opt-in. Settings are
+    //! sticky per install, so a new key starts at these defaults everywhere.
+    function showLand() as Boolean { return num("showLand", 1) == 1; }
+    function showSea() as Boolean { return num("showSea", 1) == 1; }
+    function showWaves() as Boolean { return num("showWaves", 1) == 1; }
+    function showRoad() as Boolean { return num("showRoad", 0) == 1; }
 
     function windUnit() as Number { return num("windUnit", 0); }
     function distUnit() as Number { return num("distUnit", 0); }

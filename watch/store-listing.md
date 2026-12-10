@@ -107,7 +107,7 @@ that stays the product name.
 
 ---
 
-## Description — Finnish (2403 chars)
+## Description — Finnish (3172 chars, v1.3.0)
 
 Nico's wording, 2026-09-23. Two changes from the first draft: the *"ei globaalin mallin
 arvausta Suomesta"* clause is gone, and `Garmin IQ Connect Mobilessa` was corrected to
@@ -125,10 +125,13 @@ FIWeatherWatch näyttää sen, mitä Ilmatieteen laitoksen omat mittarit raporto
 Jos pidät tästä sääapista, toivon että ehdit antaa sille hyvän arvosanan ja kommentin, kiitos!
 
 MAA
-Lämpötila ja tuuli lähimmältä havaintoasemalta, asema ja sen etäisyys näkyvissä. Sateen todennäköisyys seuraavalle tunnille ja kolmelle tunnille. Jos asemalla ei ole tuulianturia tai lämpömittaria, lukema haetaan lähimmältä asemalta ja merkitään sen mukaan. Liukkaan tien varoitus näkyy samalla sivulla, kun Ilmatieteen laitos sellaisen antaa.
+Lämpötila, tuntuu kuin -lämpötila ja tuuli lähimmältä havaintoasemalta, asema näkyvissä. Sateen todennäköisyys seuraavalle tunnille ja kolmelle tunnille sekä sateen olomuoto: vesi, räntä, lumi tai jäätävä sade. Kun sade on alkamassa tai loppumassa lähiaikoina, sivu kertoo milloin. Lumensyvyys, kun asema ilmoittaa lunta maassa. Jos asemalla ei ole tuulianturia tai lämpömittaria, lukema haetaan lähimmältä asemalta ja merkitään sen mukaan.
 
 ENNUSTE
-Tämä päivä, huominen ja ylihuomenna — sää, ylin ja alin lämpötila, tuuli ja sademäärä, tälle päivälle myös sateen todennäköisyys. Sivun voi piilottaa asetuksista.
+Tämä päivä, huominen ja ylihuomenna — sää, ylin ja alin lämpötila, tuuli ja koko päivän sademäärä, tälle päivälle myös sateen todennäköisyys. Lumisina päivinä sademäärä näytetään arvioituna lumimääränä senttimetreinä.
+
+TIESÄÄ
+Tienpinnan ja ilman lämpötila sekä tien kunto (kuiva, märkä, lumi, jää…) lähimmältä Fintrafficin tiesääasemalta, asema ja lukeman ikä näkyvissä. Sivu otetaan käyttöön asetuksista.
 
 MERI
 Tuuli, puuskat ja suunta 42 rannikkoasemalta ja 14 sisävesiasemalta — Harmajasta Märketiin, Saimaalta Näsijärvelle. Tuulivaroitus näkyy samalla sivulla, kun on voimassa.
@@ -137,13 +140,13 @@ AALLOT
 Merkitsevä aallonkorkeus, jakso, suunta ja veden lämpötila Ilmatieteen laitoksen aaltopoijuilta. Poijut nostetaan talveksi pois vedestä; silloin sovellus kertoo sen ja näyttää mallidataa selvästi merkittynä. Aallokkovaroitus näkyy samalla sivulla, kun on voimassa.
 
 VAROITUKSET
-Ilmatieteen laitoksen viralliset varoitukset näkyvät suoraan sillä sivulla, jota ne koskevat: liukkaan tien varoitus Maalla, tuulivaroitus Merellä, aallokkovaroitus Aalloilla. Ei erillistä varoitussivua selattavaksi — varoitus on siinä missä lukemakin, eikä näy ollenkaan kun ei ole mitään varoitettavaa.
+Ilmatieteen laitoksen viralliset varoitukset näkyvät suoraan sillä sivulla, jota ne koskevat: alueesi säävaroitukset (mustaa jäätä, liukas tie, jäätävä sade, liikennesää, lumisade, kova pakkanen…) Maasää- ja Tiesää-sivuilla, tuulivaroitus Merellä ja aallokkovaroitus Aalloilla. Jos voimassa on useampi varoitus, ne näkyvät vuorotellen. Ei erillistä varoitussivua selattavaksi — varoitus on siinä missä lukemakin, eikä näy ollenkaan kun ei ole mitään varoitettavaa. Varoitus näkyy myös vilkaisunäkymässä.
 
 OMAT RAJASI
 Aseta tuulen, puuskan ja aallonkorkeuden rajat, niin lukema korostuu kun raja ylittyy.
 
 VILKAISU
-Valitse kaksi arvoa vilkaisunäkymään ja lue ne avaamatta sovellusta.
+Valitse kaksi arvoa vilkaisunäkymään ja lue ne avaamatta sovellusta. Jokaisen sivun voi kytkeä päälle tai pois asetuksista.
 
 Jokaisen lukeman ikä näkyy erikseen — asemat raportoivat eri tahtiin, eikä sovellus teeskentele muuta. Jos puhelin ei ole kantamalla, viimeisin lukema jää näkyviin ja kertoo olevansa viimeisin.
 
@@ -154,12 +157,12 @@ Vain Suomi. Data tulee Ilmatieteen laitoksen omasta havaintoverkosta, joten paik
 
 Vaatii puhelinyhteyden tai WiFin. Ei tiliä eikä kirjautumista. Asetukset Connect IQ -sovelluksessa.
 
-Säädata: Ilmatieteen laitos, CC BY 4.0 -lisenssillä. FIWeatherWatch on itsenäinen projekti, ei Ilmatieteen laitoksen eikä Garminin tukema.
+Säädata: Ilmatieteen laitos, CC BY 4.0 -lisenssillä. Tiesäädata: Fintraffic / digitraffic.fi, CC BY 4.0 -lisenssillä. FIWeatherWatch on itsenäinen projekti, ei Ilmatieteen laitoksen, Fintrafficin eikä Garminin tukema.
 ```
 
 ---
 
-## Description — English (2572 chars)
+## Description — English (3292 chars, v1.3.0)
 
 ```
 Finnish weather, land and sea.
@@ -167,10 +170,13 @@ Finnish weather, land and sea.
 FIWeatherWatch shows what the Finnish Meteorological Institute's own instruments are reporting right now — not a global model's guess at Finland.
 
 LAND
-Temperature and wind from the nearest reporting station, with the station and its distance shown. Chance of rain for the next hour and the next three. Where that station has no wind sensor or thermometer, the reading comes from the nearest station that has one, and is marked as borrowed. An icy-road warning appears on this same page when FMI issues one.
+Temperature, feels-like temperature and wind from the nearest reporting station, with the station shown. Chance of precipitation for the next hour and the next three, and its type: rain, sleet, snow or freezing rain. When precipitation is about to start or stop, the page says when. Snow depth whenever the station reports snow on the ground. Where that station has no wind sensor or thermometer, the reading comes from the nearest station that has one, and is marked as borrowed.
 
 FORECAST
-Today, tomorrow and the day after — weather, high and low, wind and rain, plus the chance of rain for today. The page can be hidden in settings.
+Today, tomorrow and the day after — weather, high and low, wind and the whole day's precipitation, plus the chance of rain for today. On snowy days the precipitation is shown as the expected snowfall in centimetres.
+
+ROAD
+Road surface temperature, air temperature and road condition (dry, wet, snow, ice…) from the nearest Fintraffic road weather station, with the station and the reading's age shown. Switch the page on in settings.
 
 SEA
 Wind, gusts and direction from 42 coastal and 14 inland lake stations — Harmaja to Märket, Saimaa to Näsijärvi. A wind warning appears on this same page when one is in effect.
@@ -179,13 +185,13 @@ WAVES
 Significant wave height, period, direction and water temperature from FMI's wave buoys. The buoys are lifted out for the winter; when none is reporting the app says so and falls back to model output, clearly labelled. A wave warning appears on this same page when one is in effect.
 
 WARNINGS
-Official FMI warnings appear right on the page they're about: an icy-road warning on Land, a wind warning on Sea, a wave warning on Waves. No separate warnings tab to check — the warning sits next to the reading it qualifies, and is simply absent when there's nothing to warn about.
+Official FMI warnings appear right on the page they're about: weather warnings for your area (black ice, icy roads, freezing rain, traffic weather, snowfall, severe cold…) on Land and Road, a wind warning on Sea, a wave warning on Waves. When several are in effect they take turns. No separate warnings tab to check — the warning sits next to the reading it qualifies, and is simply absent when there's nothing to warn about. Warnings also show in the glance.
 
 YOUR OWN LIMITS
 Set the wind, gust and wave heights that matter to you, and a reading is highlighted when it crosses one.
 
 GLANCE
-Pick two values for the glance carousel and read them without opening the app.
+Pick two values for the glance carousel and read them without opening the app. Each page can be switched on or off in settings.
 
 Every reading shows its own age — stations report at different rates and the app does not pretend otherwise. If the phone is out of range, the last reading stays on screen and says that it is the last one.
 
@@ -196,7 +202,7 @@ Finland only. The data comes from FMI's own observation network, so the places, 
 
 Needs a phone connection or WiFi. No account, no sign-in. Settings are edited in the Connect IQ app.
 
-Weather data: Finnish Meteorological Institute, licensed CC BY 4.0. FIWeatherWatch is an independent project, not affiliated with or endorsed by the Finnish Meteorological Institute or Garmin.
+Weather data: Finnish Meteorological Institute, licensed CC BY 4.0. Road weather data: Fintraffic / digitraffic.fi, licensed CC BY 4.0. FIWeatherWatch is an independent project, not affiliated with or endorsed by the Finnish Meteorological Institute, Fintraffic or Garmin.
 ```
 
 **Do not cut COVERAGE for length.** Availability and coverage are different claims and the
@@ -259,11 +265,14 @@ history, newest first. Each paragraph below is deliberately one single unbroken 
 the Store textarea does not re-wrap pasted text, so a hard line break inside a paragraph
 shows up as a forced break. Only the blank lines between versions are real breaks. For
 the next release: write the new version's paragraph and prepend it. Keep each language
-under 4000 characters (these are about 3000 EN / 3098 FI).
+under 4000 characters (v1.3.0: about 3780 EN / 3870 FI — the next release will need older entries trimmed).
 
 ### Paste into Store — English
 
 ```
+v1.3.0 — the winter release
+A new Road page with road surface temperature, air temperature and road condition from the nearest Fintraffic road weather station; switch it on in the app settings. FMI weather warnings for your area on the Land and Road pages, taking turns when more than one is in effect, and in the glance. Land now shows the feels-like temperature, whether precipitation is rain, sleet, snow or freezing rain, and when it is about to start or stop; the weather icon follows the forecast, with night versions on AMOLED watches. The Forecast page's daily precipitation is now the whole day's total, and on snowy days it shows the expected snow in centimetres. Each page can be switched on or off in the settings.
+
 v1.2.43
 Fixed a crash on launch on the vívoactive 5.
 
@@ -292,6 +301,9 @@ First public release. Land forecast and current conditions from the nearest repo
 ### Paste into Store — Finnish
 
 ```
+v1.3.0 — talviversio
+Uusi Tiesää-sivu: tienpinnan ja ilman lämpötila sekä tien kunto lähimmältä Fintrafficin tiesääasemalta; sivun saa käyttöön sovelluksen asetuksista. Ilmatieteen laitoksen säävaroitukset alueellesi Maasää- ja Tiesää-sivuilla, vuorotellen jos voimassa on useampi, sekä vilkaisunäkymässä. Maasää-sivulla näkyy nyt tuntuu kuin -lämpötila, sateen olomuoto (vesi, räntä, lumi tai jäätävä sade) sekä milloin sade alkaa tai loppuu; sääkuvake seuraa ennustetta, AMOLED-kelloissa myös yöversiona. Ennuste-sivun päivän sademäärä on nyt koko päivän summa, ja lumisina päivinä se näytetään arvioituna lumimääränä senttimetreinä. Jokaisen sivun voi kytkeä päälle tai pois asetuksista.
+
 v1.2.43
 Korjattu sovelluksen kaatuminen käynnistettäessä vívoactive 5 -kellossa.
 
@@ -320,6 +332,14 @@ Ensimmäinen julkinen versio. Ennuste ja nykyhetken sää lähimmältä havainto
 ---
 
 ## Per-version notes (reference — the blocks above are what gets pasted)
+
+## What's new — v1.3.0
+
+The winter release, promoted from the v1.3 beta (1.3.0–1.3.02). Road page off by
+default, so the text tells users where to switch it on. Nowcast described as "when
+it is about to start or stop" rather than in minutes, since it only shows when
+precipitation starts or stops within 2 h. Station source named Fintraffic (Digitraffic
+road weather stations).
 
 ## What's new — v1.2.43
 
@@ -602,6 +622,17 @@ staged) rather than an unremarkable reading. Source captures are
 previous pg1/pg2/pg3 set via `python3 Screenshots/frame.py`. A warning row is
 the single biggest thing this release adds, so the gallery preview (image one,
 `pg2.png`) should be the one showing it, not a quiet default reading.
+
+### v1.3.0 gallery (2026-12-10) — one Finnish set
+
+The Store shows the same images for every listing language (confirmed by Nico,
+2026-12-10), so the gallery is one language throughout: Finnish, the listing's
+primary language. Upload in this order from `dist/screenshots/`:
+`1-land`, `2-forecast`, `3-road`, `4-sea`, `5-waves`. **The Store takes 5 images
+at most** (Nico, 2026-12-10), so those five are the whole gallery; glance, About and
+the MIP `8-forerunner255s` are no longer uploaded. All AMOLED captures are from the Espoo snowstorm session
+on the 1.3.0/1.3.02 build, with live warnings. The English captures are kept in
+`dist/archive/screenshots-1.3.0-en/`. Hero and cover stay per language.
 
 ### Priority order, so the cap decides itself
 

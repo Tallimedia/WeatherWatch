@@ -9,6 +9,31 @@ Design reasoning lives in `RESEARCH.md` (owned by the `claude-docs` repo).
 
 ## Watch app
 
+### v1.3.0 — 2026-12-10 (public) — the winter release
+Promoted from `beta/v1.3-winter` after its 1.3.0, 1.3.01 and 1.3.02 beta builds
+were confirmed on Nico's quatix 8 (Inari black ice 2026-11-23, Espoo snowstorm
+2026-12-10). Roadmap: FI-WEATHER-ROADMAP.md C11–C16, C22, C23, C26.
+- **Road page** (off by default, Settings → Road page): road surface
+  temperature, air temperature and road condition from the nearest
+  Fintraffic road weather station, with the station name and reading age.
+- **FMI land warnings** on Land and Road (black ice, icy road, freezing rain,
+  pedestrian slipperiness, traffic weather, snowfall, severe cold…), rotating
+  once a second when several are in effect; short names in the glance.
+- **Land:** feels-like temperature under the reading; precipitation type
+  (rain, sleet, snow, freezing rain) on the 1h/3h row; nowcast (minutes until
+  precipitation starts, or the time it stops); the place name moved to the
+  footer next to the age; the weather icon follows the current forecast
+  symbol, with night versions (AMOLED).
+- **Forecast:** daily precipitation is the whole day's total from hourly
+  amounts (the old 6-hourly sum counted 4 hours a day); days that are mostly
+  snow show an estimated snow amount ("~13 cm"); columns fit above the page
+  dots on AMOLED.
+- **Settings:** each page can be switched on or off.
+- Waves (AMOLED): unit shown as "m", not "M".
+- Backend: opt-in `/v1/observations?winter=1` and
+  `/v1/forecast?daily_rain=1` (`daily_rain_mm`, `daily_snow_cm`), so older
+  app versions get unchanged responses.
+
 ### v1.2.43 — 2026-11-23 (public)
 Emergency fix, nothing else changed.
 - **vívoactive 5 crashed on every launch in v1.2.42.** Found in Garmin's ERA

@@ -75,7 +75,7 @@
     <string id="SeaWindSevere">Gale warning</string>
     <string id="SeaWaveModerate">Rough seas</string>
     <string id="SeaWaveSevere">High wave</string>
-    <string id="Gust">gust</string>
+    <string id="Gust">Gust</string>
     <string id="WaterTemp">Water</string>
     <string id="AirTemp">Air</string>
     <string id="SeaTemp">Sea</string>
@@ -97,4 +97,18 @@
     <string id="NoBuoyArea">No buoy in this area</string>
     <string id="NoBuoy">No buoy reporting</string>
     <string id="Attribution">Data: Finnish Meteorological Institute</string>
+
+    <!-- v1.3 winter release (roadmap C15/C16/C12) -->
+    <string id="SetShowLand">Land page</string>
+    <string id="SetShowLandDesc">Current land weather for your place.</string>
+    <string id="SetShowRoad">Road page</string>
+    <string id="SetShowRoadDesc">Road surface and air temperature and road condition at the nearest road weather station.</string>
+    <string id="SetShowSea">Sea page</string>
+    <string id="SetShowSeaDesc">Wind at your sea station.</string>
+    <string id="SetShowWaves">Waves page</string>
+    <string id="SetShowWavesDesc">Wave height and water temperature.</string>
+    <string id="PageRoad">Road</string>
+    <string id="RoadStation">Road station</string>
+    <string id="NoRoadStation">No road station nearby</string>
+    <string id="FeelsLike">Feels</string>
 </strings>

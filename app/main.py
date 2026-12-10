@@ -26,7 +26,7 @@ from zoneinfo import ZoneInfo
 import httpx
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 
-from . import bike, config, radar, legal, road, stations, warnings as warn
+from . import bike, config, radar, legal, road, stations, winter, warnings as warn
 from .cache import cache
 from .fmi import (
     FMIError,
@@ -374,8 +374,16 @@ async def forecast(
     hours: int = Query(48, ge=3, le=240),
     step: int = Query(180, ge=15, le=1440, description="Minutes between points"),
     lang: str = Query("en", pattern="^(fi|sv|en)$"),
+    daily_rain: bool = Query(False, description="Add true daily precipitation totals"),
 ) -> dict:
     """Land forecast for a place or point.
+
+    ``daily_rain=1`` adds ``daily_rain_mm``: the precipitation total per
+    Helsinki calendar day (index 0 = the rest of today), summed from hourly
+    values. Summing ``precipitation1h`` over coarser points is wrong — each is
+    one hour's amount, so a 6-hour step counts 4 hours a day (the watch's
+    Forecast page did exactly that until v1.3.01: 2.5 mm shown for a 13 mm
+    day). Opt-in so existing clients' responses don't change.
 
     Uses FMI's default producer (`pal_skandinavia`) — the post-processed,
     meteorologist-corrected product shown on ilmatieteenlaitos.fi, not raw
@@ -429,7 +437,43 @@ async def forecast(
         rows = await cache.aget_or_set(key, config.TTL_FORECAST, fetch)
     except FMIError as exc:
         raise _fail(exc) from exc
-    return {"place": place, "attribution": ATTRIBUTION, "points": rows}
+    out = {"place": place, "attribution": ATTRIBUTION, "points": rows}
+    if daily_rain:
+        hourly = await _hourly_precip(place, lat, lon, hours)
+        today = datetime.now(_HELSINKI).date()
+        out["daily_rain_mm"] = None if hourly is None else winter.daily_totals(hourly, today)
+        # Estimated fresh snow (cm) on days that are mostly snow, else null —
+        # shown as "≈13 cm" instead of "13.1 mm" (Nico, 2026-12-10).
+        out["daily_snow_cm"] = None if hourly is None else winter.daily_snow_cm(hourly, today)
+    return out
+
+
+async def _hourly_precip(place: str | None, lat: float | None, lon: float | None,
+                         hours: int) -> list[dict] | None:
+    """Hourly precipitation amount and form, for the daily totals.
+
+    None (not an error) if the fetch fails: the caller keeps whatever it
+    showed before rather than losing the whole forecast.
+    """
+    async def fetch() -> list[dict]:
+        now = datetime.now(timezone.utc)
+        if place is not None:
+            plat, plon, _ = await _resolve(place)
+        else:
+            plat, plon = lat, lon
+        return await timeseries(
+            ["precipitation1h", "potentialprecipitationform"],
+            latlon=f"{plat},{plon}",
+            timestep=60,
+            starttime=now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            endtime=(now + timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        )
+
+    try:
+        return await cache.aget_or_set(f"fcprecip:{place}:{lat}:{lon}:{hours}",
+                                       config.TTL_FORECAST, fetch)
+    except (FMIError, httpx.HTTPError):
+        return None
 
 
 @app.get("/v1/geocode")
@@ -456,11 +500,16 @@ async def observations(
     lat: float | None = None,
     lon: float | None = None,
     fmisid: int | None = Query(None, description="Preferred for marine stations"),
+    winter: bool = Query(False, description="Add the watch v1.3 winter extras"),
 ) -> dict:
     """Current conditions from a station.
 
     Marine stations must be selected by `fmisid`: free-text lookup silently
     returns airports for several of them (RESEARCH.md §11).
+
+    ``winter=1`` adds `feelslike`, `precip_form`, `warnings` and `nowcast` for
+    the Land page (`_winter_extras`). Opt-in so clients that never asked —
+    the shipped watch app among them — get exactly the response they always did.
     """
     if fmisid is None and place is None and (lat is None or lon is None):
         place = config.DEFAULT_PLACE
@@ -536,8 +585,57 @@ async def observations(
             if nearby["epochtime"] is not None:
                 current["at"]["temperature"] = int(nearby["epochtime"])
 
+    if winter and fmisid is None:
+        # The user's own place, not the station's position: warnings and the
+        # nowcast are about where they are, and the station can be km away.
+        wlat, wlon = (lat, lon) if place is None else (await _resolve(place))[:2]
+        current.update(await _winter_extras(wlat, wlon, current.get("temperature")))
+
     current["attribution"] = ATTRIBUTION
     return current
+
+
+async def _winter_extras(lat: float, lon: float, observed_temp: float | None) -> dict:
+    """Land-page winter extras (roadmap C11–C14), each degrading on its own.
+
+    One failing source never fails the others or the request: a missing value
+    comes back as None / an empty list, the same way the wind and temperature
+    fallbacks already degrade.
+    """
+    out: dict[str, Any] = {"feelslike": None, "precip_form": None,
+                           "warnings": [], "nowcast": None}
+    now = datetime.now(timezone.utc)
+
+    freezing = False
+    try:
+        rows = await cache.aget_or_set(
+            f"winterfc:{lat:.3f}:{lon:.3f}",
+            config.TTL_FORECAST,
+            lambda: timeseries(
+                ["temperature", "feelslike", "potentialprecipitationform", "pop"],
+                latlon=f"{lat},{lon}",
+                timestep=60,
+                starttime=now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                endtime=(now + timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            ),
+        )
+        out["feelslike"] = winter.feels_like(observed_temp, rows)
+        out["precip_form"], freezing = winter.precipitation(rows)
+    except (FMIError, httpx.HTTPError):
+        pass
+
+    try:
+        xml = await cache.aget_or_set("cap:en", config.TTL_CAP, lambda: warn.fetch_cap("en"))
+        alerts = warn.alerts_at(warn.parse_cap(xml, warn.CAP_LANG["en"]), lat, lon)
+    except (road.RoadDataError, httpx.HTTPError, ET.ParseError):
+        alerts = []
+    out["warnings"] = winter.land_warnings(alerts, freezing, now)
+
+    try:
+        out["nowcast"] = winter.nowcast((await _nowcast(lat, lon))["series"])
+    except (FMIError, httpx.HTTPError, KeyError, ValueError):
+        pass
+    return out
 
 
 # Wave-buoy observation parameters. Note ModalWDi is the direction and WHDD is
@@ -910,7 +1008,10 @@ async def warnings_and_notices(
     try:
         xml = await cache.aget_or_set(f"cap:{lang}", config.TTL_CAP,
                                       lambda: warn.fetch_cap(lang))
-        alerts = warn.alerts_at(warn.parse_cap(xml), lat, lon)
+        # Language filter, as `_sea_warning` already passes: without it the
+        # first <info> block won, which is Finnish, so lang=en/sv got Finnish
+        # headlines (found 2026-11-20).
+        alerts = warn.alerts_at(warn.parse_cap(xml, warn.CAP_LANG.get(lang)), lat, lon)
     except (road.RoadDataError, httpx.HTTPError, ET.ParseError):
         alerts = []
 
@@ -1810,11 +1911,14 @@ async def marine(
 
     wind_warning = await _sea_warning(station.lat, station.lon, "seaWind", lang)
     wave_warning = await _sea_warning(wave_point.lat, wave_point.lon, "seaWaveHeight", lang)
+    # High/low sea level (roadmap C13, v1.3). Additive: older clients ignore it.
+    level_warning = await _sea_warning(station.lat, station.lon, "seaWaterHeight", lang)
 
     return {
         "mode": mode,
         "wind_warning": wind_warning,
         "wave_warning": wave_warning,
+        "level_warning": level_warning,
         "station": {
             "fmisid": station.fmisid,
             "name": station.name,

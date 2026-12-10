@@ -27,7 +27,8 @@ SHOTS = Path(__file__).resolve().parents[2] / "Screenshots"
 # Per-language art. Finnish is the store's primary listing language
 # (store-listing.md), so it gets its own hero/cover with a Finnish capture and
 # translated copy, not a relabelled English one. Read from the Land page as
-# of v1.2.4 (was Forecast through v1.2.3) — the release's headline feature
+# of v1.2.4 (was Forecast through v1.2.3; v1.3.0 captures from the
+# 1.3.02 beta, Espoo snowstorm 2026-12-10, both with a live warning chip) — the release's headline feature
 # belongs in the store art, not just the gallery, same reasoning that put
 # v1.1.0's live Sea warning here (RESEARCH.md §16 and §27); v1.2.4's headline
 # is the AMOLED graphics tier + snow depth, both visible on Land. Finnish
@@ -38,13 +39,13 @@ LANGS = {
     "en": dict(
         hero=HERE / "hero-1440x720.png",
         cover=HERE / "cover-500x500.png",
-        capture=SHOTS / "pg1-amoled-eng-v124.png",
+        capture=SHOTS / "pg1-en-amoled-v1302.png",
         subtitle=["Finnish weather, land and sea —", "straight from the source."],
         bullets=[
-            "New: richer graphics on AMOLED watches",
-            "New: current snow depth, from FMI's weather-station network",
+            "New: Road page with road surface temperature and condition",
+            "New: FMI warnings, feels-like and snowfall in cm",
             "Live observations and a 3-day forecast",
-            "Official FMI warnings on the page they're about",
+            "Sea wind and waves from FMI stations and buoys",
             "Your own wind, gust and wave limits",
         ],
         attribution=[
@@ -55,13 +56,13 @@ LANGS = {
     "fi": dict(
         hero=HERE / "hero-1440x720-fi.png",
         cover=HERE / "cover-500x500-fi.png",
-        capture=SHOTS / "pg1-amoled-v124.png",
+        capture=SHOTS / "pg1-fin-amoled-v1302.png",
         subtitle=["Suomen sää, maalla ja merellä —", "suoraan lähteeltä."],
         bullets=[
-            "Uutta: entistä näyttävämmät grafiikat AMOLED-kelloille",
-            "Uutta: lumensyvyys Ilmatieteen laitoksen sääasemilta",
+            "Uutta: Tiesää-sivu, tienpinnan lämpötila ja keli",
+            "Uutta: säävaroitukset, tuntuu kuin -lämpötila ja lumi senttimetreinä",
             "Reaaliaikaiset havainnot ja 3 päivän ennuste",
-            "Viralliset FMI-varoitukset sillä sivulla, jota ne koskevat",
+            "Merituuli ja aallot Ilmatieteen laitoksen asemilta ja poijuilta",
             "Omat tuuli-, puuska- ja aaltorajasi",
         ],
         attribution=[

@@ -178,7 +178,10 @@ module Api {
         landState = STATE_LOADING;
         Communications.makeWebRequest(
             Config.BASE_URL + "/v1/observations",
-            { "place" => Config.landPlace() },
+            // `winter` = the v1.3 extras (feels-like, precipitation form,
+            // warnings, nowcast) — opt-in on the backend so the shipped app's
+            // responses never grew (roadmap C23).
+            { "place" => Config.landPlace(), "winter" => 1 },
             options(), new Lang.Method(Api, :onLand));
     }
 
@@ -203,8 +206,36 @@ module Api {
                 // "nearby" when the nearest station reports wind but no
                 // temperature and the backend borrowed one from the next
                 // reporting station (<= 25 km) — marked with an asterisk.
-                "tempSrc" => s(pick(data, "temp_source"))
+                "tempSrc" => s(pick(data, "temp_source")),
+                // v1.3 winter extras (roadmap C11–C14). Absent from an older
+                // backend or an older cache, which every reader treats as
+                // "nothing to show".
+                "feels" => n(pick(data, "feelslike")),
+                "pf"    => n(pick(data, "precip_form"))
             };
+            // Warnings as two parallel arrays of primitives — a nested
+            // dictionary doesn't survive Application.Storage (see the module
+            // header), arrays of primitives do (forecast3 stores them).
+            var codes = [];
+            var sevs = [];
+            var ws = pick(data, "warnings");
+            if (ws instanceof Array) {
+                for (var i = 0; i < ws.size(); i += 1) {
+                    var c = s(pick(ws[i], "c"));
+                    if (c != null) { codes.add(c); sevs.add(n(pick(ws[i], "s")) == null ? 1 : n(pick(ws[i], "s"))); }
+                }
+            }
+            flat["wC"] = codes;
+            flat["wS"] = sevs;
+            // Nowcast minutes turned into clock times on arrival, so "starts
+            // in 15 min" stays true while the page sits open, and a start that
+            // has already passed simply stops showing.
+            var nc = pick(data, "nowcast");
+            var now = Time.now().value();
+            var ncStart = n(pick(nc, "start"));
+            var ncStop = n(pick(nc, "stop"));
+            flat["ncStart"] = ncStart == null ? null : now + ncStart * 60;
+            flat["ncStop"] = ncStop == null ? null : now + ncStop * 60;
             land = flat;
             landState = STATE_OK;
             save("f_land", flat);
@@ -259,6 +290,7 @@ module Api {
             var tWind = null;
             var tGust = null;
             var tPop = null;
+            var nSym = null;   // symbol now, for the Land hero icon (any day)
             var pts = pick(data, "points");
             if (pts instanceof Array) {
                 var now = Time.now().value();
@@ -271,6 +303,7 @@ module Api {
                         if (pop3h == null || pv > pop3h) { pop3h = pv; }
                         if (e <= now + 3600 && (pop1h == null || pv > pop1h)) { pop1h = pv; }
                     }
+                    if (nSym == null) { nSym = n(pick(pts[i], "smartsymbol")); }
                     if (_localDay(e) != today) { continue; }
                     var t = f(pick(pts[i], "temperature"));
                     if (t != null) {
@@ -292,7 +325,7 @@ module Api {
             var flat = { "pop1h" => pop1h, "pop3h" => pop3h,
                          "tHi" => tHi, "tLo" => tLo, "tRain" => tRain,
                          "tSym" => tSym, "tWind" => tWind, "tGust" => tGust,
-                         "tPop" => tPop };
+                         "tPop" => tPop, "nSym" => nSym };
             forecast = flat;
             forecastState = STATE_OK;
             save("f_fc", flat);
@@ -326,7 +359,18 @@ module Api {
             if (dist == null || dist <= ROAD_ICE_MAX_KM) {
                 level = s(pickIn(data, "ice_risk", "level"));
             }
-            road = { "level" => level };
+            // Road page fields (v1.3, roadmap C16).
+            var st = pick(data, "station");
+            var sf = pick(data, "surface");
+            var age = n(pick(sf, "age_seconds"));
+            road = {
+                "level" => level,
+                "rTemp" => f(pick(sf, "road_temp_c")),
+                "aTemp" => f(pick(sf, "air_temp_c")),
+                "rCond" => s(pick(st, "condition")),
+                "rName" => s(pick(st, "name")),
+                "rAt"   => age == null ? null : Time.now().value() - age
+            };
             roadState = STATE_OK;
             save("f_road", road);
         } else {
@@ -395,7 +439,9 @@ module Api {
                 "wTempMeas" => pick(wv, "water_measured") != false,
                 "wAt"     => n(pick(wv, "observed_epoch")),
                 "windWarn" => s(pick(data, "wind_warning")),
-                "waveWarn" => s(pick(data, "wave_warning"))
+                "waveWarn" => s(pick(data, "wave_warning")),
+                // High/low sea level (v1.3, roadmap C13).
+                "lvlWarn" => s(pick(data, "level_warning"))
             };
             marine = flat;
             marineState = STATE_OK;
@@ -456,7 +502,11 @@ module Api {
         forecast3State = STATE_LOADING;
         Communications.makeWebRequest(
             Config.BASE_URL + "/v1/forecast",
-            { "place" => Config.landPlace(), "hours" => 90, "step" => 360, "lang" => lang() },
+            // daily_rain: true per-day precipitation totals, summed hourly on
+            // the backend (v1.3.01). Summing the 6-hour points' one-hour
+            // amounts counted 4 hours a day — 2.5 mm shown for a 13 mm day.
+            { "place" => Config.landPlace(), "hours" => 90, "step" => 360, "lang" => lang(),
+              "daily_rain" => 1 },
             options(), new Lang.Method(Api, :onForecast3));
     }
 
@@ -481,6 +531,9 @@ module Api {
             var sym = [null, null, null, null] as Array<Number?>;      // midday-closest point's symbol
             var midDist = [999, 999, 999, 999] as Array<Number>;      // distance from that point to 12:00 local
             var rain = [0.0, 0.0, 0.0, 0.0] as Array<Float>;
+            // Estimated fresh snow (cm) on days that are mostly snow, else
+            // null: the Forecast page then shows "~13 cm" instead of mm.
+            var snow = [null, null, null, null] as Array<Float?>;
             var pop = [null, null, null, null] as Array<Float?>;       // highest precipitation probability seen
             var wind = [null, null, null, null] as Array<Float?>;      // midday-closest point's wind
             var gust = [null, null, null, null] as Array<Float?>;
@@ -513,6 +566,20 @@ module Api {
                     }
                 }
             }
+            // The backend's daily totals replace the sums above when present
+            // (index 0 = rest of today, as here). An older backend or a failed
+            // hourly fetch leaves the old figures in place.
+            var dr = pick(data, "daily_rain_mm");
+            if (dr instanceof Array) {
+                for (var k = 0; k < 4 && k < dr.size(); k += 1) {
+                    var v = f(dr[k]);
+                    if (v != null) { rain[k] = v; }
+                }
+            }
+            var ds = pick(data, "daily_snow_cm");
+            if (ds instanceof Array) {
+                for (var k = 0; k < 4 && k < ds.size(); k += 1) { snow[k] = f(ds[k]); }
+            }
             // Fold in the 15-minute points' view of today (onForecast ran
             // earlier in the chain). Range widens, never narrows; the
             // coarse grid keeps the wind/symbol when it has them.
@@ -532,7 +599,7 @@ module Api {
             }
             var flat = {
                 "hi" => hi, "lo" => lo, "sym" => sym,
-                "rain" => rain, "pop" => pop, "wind" => wind, "gust" => gust
+                "rain" => rain, "snow" => snow, "pop" => pop, "wind" => wind, "gust" => gust
             };
             forecast3 = flat;
             forecast3State = STATE_OK;
