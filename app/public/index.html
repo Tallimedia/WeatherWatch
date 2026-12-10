@@ -298,7 +298,7 @@
         <span id="app-devices"></span></p>
     </div>
     <figure style="margin:0">
-      <img src="/public/shots/pg1-amoled-v124.png" alt="FIWeatherWatch Land page, AMOLED graphics, on a Garmin fenix"
+      <img src="/public/shots/pg1-amoled-v130.png" alt="FIWeatherWatch Land page with a live icy-road warning, on a Garmin fenix"
            style="width:100%;max-width:340px;display:block;margin:0 auto">
     </figure>
   </div>
@@ -329,6 +329,11 @@
         <p style="margin:0;color:var(--color-neutral-800)" id="c5">Tomorrow in detail, and the two days after in brief.</p>
       </div>
       <div style="background:var(--color-bg);padding:26px;outline:1px solid var(--color-divider)">
+        <div class="card-kicker" id="k6"></div>
+        <h3 id="c6t" style="font-size:24px;margin:0 0 10px">Road</h3>
+        <p style="margin:0;color:var(--color-neutral-800)" id="c6">Road surface temperature, air temperature and road condition from the nearest road weather station.</p>
+      </div>
+      <div style="background:var(--color-bg);padding:26px;outline:1px solid var(--color-divider)">
         <div class="card-kicker" id="k2"></div>
         <h3 id="c2t" style="font-size:24px;margin:0 0 10px">Sea</h3>
         <p style="margin:0;color:var(--color-neutral-800)" id="c2">Wind and gusts from 40 coastal and 14 inland lake stations across Finland.</p>
@@ -354,13 +359,15 @@
       <span style="flex:1;height:1px;background:color-mix(in srgb,#f5f8fd 26%,transparent)"></span>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:24px">
-      <figure style="margin:0"><div class="shot-disc"><img src="/public/shots/raw-pg1-v124.png" alt="Land page, AMOLED graphics, with a live black-ice warning and snow depth"></div>
+      <figure style="margin:0"><div class="shot-disc"><img src="/public/shots/raw-pg1-v130.png" alt="Land page with a live icy-road warning, feels-like temperature and snow depth"></div>
         <figcaption class="shot-cap" id="cap-land"></figcaption></figure>
-      <figure style="margin:0"><div class="shot-disc"><img src="/public/shots/raw-pg-fc-v124.png" alt="Forecast page, AMOLED graphics"></div>
+      <figure style="margin:0"><div class="shot-disc"><img src="/public/shots/raw-pg-fc-v130.png" alt="Forecast page with snowfall in centimetres"></div>
         <figcaption class="shot-cap" id="cap-forecast"></figcaption></figure>
-      <figure style="margin:0"><div class="shot-disc"><img src="/public/shots/raw-pg2-v124.png" alt="Sea page, AMOLED graphics, with a live wind warning"></div>
+      <figure style="margin:0"><div class="shot-disc"><img src="/public/shots/raw-pg-road-v130.png" alt="Road page with a live traffic-weather warning"></div>
+        <figcaption class="shot-cap" id="cap-road"></figcaption></figure>
+      <figure style="margin:0"><div class="shot-disc"><img src="/public/shots/raw-pg2-v130.png" alt="Sea page with a live wind warning"></div>
         <figcaption class="shot-cap" id="cap-sea"></figcaption></figure>
-      <figure style="margin:0"><div class="shot-disc"><img src="/public/shots/raw-pg3-v124.png" alt="Waves page, AMOLED graphics, with a live wave warning"></div>
+      <figure style="margin:0"><div class="shot-disc"><img src="/public/shots/raw-pg3-v130.png" alt="Waves page"></div>
         <figcaption class="shot-cap" id="cap-waves"></figcaption></figure>
       <figure style="margin:0"><div class="shot-disc"><img src="/public/shots/raw-glance-v124.png" alt="Glance"></div>
         <figcaption class="shot-cap" id="cap-glance"></figcaption></figure>

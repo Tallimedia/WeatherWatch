@@ -7,26 +7,42 @@ wave buoys.
 ![FIWeatherWatch hero](watch/store/hero-1440x720.png)
 
 Independent project, not affiliated with or endorsed by the Finnish
-Meteorological Institute or Garmin. Weather data from
-[FMI open data](https://en.ilmatieteenlaitos.fi/open-data), licensed
+Meteorological Institute, Fintraffic or Garmin. Weather data from
+[FMI open data](https://en.ilmatieteenlaitos.fi/open-data), road weather data from
+[Fintraffic / digitraffic.fi](https://www.digitraffic.fi/), both licensed
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+**Current release: v1.3.0, "the winter release"** (2026-12-10) — see
+[CHANGELOG.md](CHANGELOG.md).
 
 ## What it does
 
-| Land | Sea | Waves |
-|---|---|---|
-| ![Land page](Screenshots/framed/pg1.png) | ![Sea page](Screenshots/framed/pg2.png) | ![Waves page](Screenshots/framed/pg3.png) |
+| Land | Forecast | Road | Sea | Waves |
+|---|---|---|---|---|
+| ![Land page](dist/screenshots/1-land.png) | ![Forecast page](dist/screenshots/2-forecast.png) | ![Road page](dist/screenshots/3-road.png) | ![Sea page](dist/screenshots/4-sea.png) | ![Waves page](dist/screenshots/5-waves.png) |
 
-- **Land** — current temperature and wind from the nearest reporting station,
-  named, with its distance, plus the chance of rain for the next one and three hours.
-- **Sea** — wind, gusts, direction and air temperature from any of 22 Finnish
-  marine stations: Harmaja, Utö, Kalbådagrund, Bogskär, Märket and the rest.
+- **Land** — temperature, feels-like temperature and wind from the nearest
+  reporting station, the chance of precipitation for the next one and three
+  hours and its type (rain, sleet, snow, freezing rain), when it starts or
+  stops, and snow depth.
+- **Forecast** — today, tomorrow and the day after: weather, high and low, wind
+  and the whole day's precipitation, shown as expected snowfall in centimetres
+  on snowy days.
+- **Road** — road surface temperature, air temperature and road condition from
+  the nearest Fintraffic road weather station (off by default; switch it on in
+  settings).
+- **Sea** — wind, gusts, direction and air temperature from Finnish coastal and
+  inland lake stations: Harmaja, Utö, Kalbådagrund, Bogskär, Märket and the rest.
 - **Waves** — significant wave height, period, direction and sea water
   temperature from FMI's wave buoys, with the nearest reporting buoy chosen
   automatically.
+- **Warnings** — official FMI warnings on the page they're about: weather
+  warnings for your area on Land and Road (taking turns when there are several),
+  wind on Sea, waves on Waves, and in the glance.
 - **Your own limits** — wind, gust, wave and temperature thresholds you set
   yourself; a reading is highlighted when it crosses one.
 - **Glance** — any two values of your choosing in the widget carousel.
+- **Pages** — each page can be switched on or off in settings.
 - **About** — build number and the data attribution.
 
 Finnish, Swedish and English, following the watch's own language setting. Wind in
